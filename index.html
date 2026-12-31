@@ -34,7 +34,7 @@
       border-radius: 999px;
       font-size: 14px;
     }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button, label.btn {
       background: rgba(255, 94, 174, 0.25);
       border: 1px solid rgba(255, 215, 240, 0.45);
@@ -48,19 +48,18 @@
     button:hover, label.btn:hover { background: rgba(255, 94, 174, 0.45); }
     .countdown-wrap {
       position: fixed;
-      left: 50%;
-      bottom: 26px;
-      transform: translateX(-50%);
+      right: 16px;
+      bottom: 16px;
       text-align: center;
       z-index: 10;
-      background: rgba(10, 14, 34, 0.72);
+      background: rgba(10, 14, 34, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(10px);
-      padding: 12px 22px;
-      border-radius: 20px;
+      padding: 10px 18px;
+      border-radius: 18px;
     }
-    .countdown { font-size: clamp(24px, 5vw, 40px); font-weight: 700; letter-spacing: 2px; color: #ffe6a6; }
-    .sub { font-size: 12px; color: #e8d8f6; margin-top: 2px; }
+    .countdown { font-size: clamp(20px, 4vw, 32px); font-weight: 700; letter-spacing: 2px; color: #ffe6a6; }
+    .sub { font-size: 11px; color: #e8d8f6; margin-top: 2px; }
     .polaroids {
       position: fixed;
       left: 16px;
@@ -68,7 +67,7 @@
       display: flex;
       gap: 10px;
       z-index: 9;
-      max-width: 92vw;
+      max-width: min(68vw, 820px);
       overflow-x: auto;
       padding-bottom: 4px;
     }
@@ -93,9 +92,11 @@
   <div class="hud">
     <div class="badge">✨ <strong>Udita &amp; Keyur</strong> — 2027 Sky Edition</div>
     <div class="actions">
-      <label class="btn">📷 Add Polaroids <input id="photoInput" type="file" accept="image/*" multiple hidden></label>
-      <button id="burstBtn">💖 Heart Burst (Midnight)</button>
-      <button id="testCdBtn">⏱ 5s Demo Countdown</button>
+      <label class="btn">📷 Add Photos <input id="photoInput" type="file" accept="image/*" multiple hidden></label>
+      <label class="btn">🎵 Pick Song <input id="songInput" type="file" accept="audio/*" hidden></label>
+      <button id="songBtn">♫ Song: Off</button>
+      <button id="burstBtn">💖 Heart Burst</button>
+      <button id="testCdBtn">⏱ 5s Demo</button>
     </div>
   </div>
 
@@ -103,10 +104,13 @@
 
   <div class="countdown-wrap">
     <div class="countdown" id="cd">00:00:00</div>
-    <div class="sub" id="status">Tap "Heart Burst" or wait for 2027</div>
+    <div class="sub" id="status">Add photos &amp; tap Song to play</div>
   </div>
 
+  <audio id="bgAudio" loop preload="auto"></audio>
+
   <script>
+    const STORAGE_KEY = 'udita_keyur_2027_photos_v1';
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
     let W, H;
@@ -118,220 +122,35 @@
     resize();
 
     const NAMES_TEXT = 'UDITA ♥ KEYUR';
-    const photos = []; // { img, label }
+    const photos = []; // { img, label, src }
     const particles = [];
     const skyNameDots = [];
     let heartBurstActive = 0;
     let demoTarget = null;
 
-    // Sample sky-writing points for names
-    function buildNameParticles() {
-      skyNameDots.length = 0;
-      const off = document.createElement('canvas');
-      off.width = 700;
-      off.height = 140;
-      const octx = off.getContext('2d');
-      octx.fillStyle = '#fff';
-      octx.font = 'bold 68px Georgia, serif';
-      octx.textAlign = 'center';
-      octx.textBaseline = 'middle';
-      octx.fillText(NAMES_TEXT, off.width / 2, off.height / 2);
-      const data = octx.getImageData(0, 0, off.width, off.height).data;
-      for (let y = 0; y < off.height; y += 6) {
-        for (let x = 0; x < off.width; x += 6) {
-          if (data[(y * off.width + x) * 4 + 3] > 140) {
-            skyNameDots.push({
-              nx: (x - off.width / 2) / off.width,
-              ny: (y - off.height / 2) / off.height,
-              phase: Math.random() * Math.PI * 2
-            });
-          }
-        }
-      }
-    }
-    buildNameParticles();
+    // Audio / Song controls
+    const bgAudio = document.getElementById('bgAudio');
+    const songBtn = document.getElementById('songBtn');
+    let songPlaying = false;
+    let audioCtx = null;
+    let synthTimer = null;
+    let customSongUrl = '';
 
-    // Seed placeholder Polaroids
-    function makePlaceholder(title, bg) {
-      const p = document.createElement('canvas');
-      p.width = 200; p.height = 160;
-      const g = p.getContext('2d');
-      const grad = g.createLinearGradient(0, 0, 200, 160);
-      grad.addColorStop(0, bg);
-      grad.addColorStop(1, '#1d224f');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 200, 160);
-      g.fillStyle = '#ffe6c9';
-      g.font = 'bold 26px Georgia, serif';
-      g.textAlign = 'center';
-      g.fillText(title, 100, 90);
-      const img = new Image();
-      img.src = p.toDataURL();
-      return img;
-    }
-
-    function addPolaroid(img, label) {
-      photos.push({ img, label });
-      const card = document.createElement('div');
-      card.className = 'polaroid';
-      const clone = document.createElement('img');
-      clone.src = img.src;
-      const cap = document.createElement('span');
-      cap.textContent = label;
-      card.append(clone, cap);
-      document.getElementById('polaroids').appendChild(card);
-    }
-
-    addPolaroid(makePlaceholder('Udita', '#ff5eae'), 'Us #1');
-    addPolaroid(makePlaceholder('Keyur', '#6e8dff'), 'Us #2');
-    addPolaroid(makePlaceholder('2027', '#ffb86c'), '2027');
-
-    document.getElementById('photoInput').addEventListener('change', (e) => {
-      [...e.target.files].forEach((file, i) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => addPolaroid(img, `Memory ${photos.length + 1}`);
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    });
-
-    function heartPoint(t) {
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-      return { x, y };
-    }
-
-    function triggerHeartBurst() {
-      heartBurstActive = 1.0;
-      const cx = W * 0.5;
-      const cy = H * 0.42;
-      const scale = Math.min(W, H) * 0.017;
-
-      for (let i = 0; i < 240; i++) {
-        const t = (i / 240) * Math.PI * 2;
-        const hp = heartPoint(t);
-        const tx = cx + hp.x * scale;
-        const ty = cy + hp.y * scale;
-        const p = photos[i % photos.length];
-        particles.push({
-          x: cx + (Math.random() - 0.5) * 40,
-          y: cy + (Math.random() - 0.5) * 40,
-          vx: (tx - cx) * 0.045 + (Math.random() - 0.5) * 2,
-          vy: (ty - cy) * 0.045 + (Math.random() - 0.5) * 2,
-          tx, ty,
-          size: i % 5 === 0 ? 28 : 8,
-          photo: i % 5 === 0 ? p.img : null,
-          color: `hsl(${325 + Math.random() * 55}, 100%, ${65 + Math.random() * 25}%)`,
-          life: 1.0
-        });
-      }
-      document.getElementById('status').textContent = 'Happy New Year 2027 — Udita ♥ Keyur';
-    }
-
-    document.getElementById('burstBtn').addEventListener('click', triggerHeartBurst);
-    document.getElementById('testCdBtn').addEventListener('click', () => {
-      demoTarget = Date.now() + 5000;
-      document.getElementById('status').textContent = 'Countdown started...';
-    });
-
-    function updateCountdown() {
-      const now = Date.now();
-      let target = demoTarget;
-      if (!target) {
-        const yr = new Date().getFullYear();
-        const nextNewYear = new Date(yr + 1, 0, 1, 0, 0, 0).getTime();
-        target = nextNewYear;
-      }
-      const diff = Math.max(0, target - now);
-      if (demoTarget && diff === 0) {
-        demoTarget = null;
-        triggerHeartBurst();
-      }
-      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
-      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-      document.getElementById('cd').textContent = `${h}:${m}:${s}`;
-    }
-
-    let angle = 0;
-    function draw() {
-      angle += 0.008;
-      ctx.fillStyle = 'rgba(7, 9, 23, 0.24)';
-      ctx.fillRect(0, 0, W, H);
-
-      // 3D orbiting photo ball before burst
-      const cx = W * 0.5;
-      const cy = H * 0.45;
-      const radius = Math.min(W, H) * 0.16;
-      const count = Math.max(8, photos.length * 4);
-
-      for (let i = 0; i < count; i++) {
-        const phi = Math.acos(-1 + (2 * i) / count);
-        const theta = Math.sqrt(count * Math.PI) * phi + angle;
-        const x3 = Math.cos(theta) * Math.sin(phi);
-        const y3 = Math.cos(phi);
-        const z3 = Math.sin(theta) * Math.sin(phi);
-        const depth = (z3 + 1.5) / 2.5;
-        const px = cx + x3 * radius;
-        const py = cy + y3 * radius;
-        const size = 26 * depth;
-        const p = photos[i % photos.length];
-
-        ctx.save();
-        ctx.globalAlpha = Math.max(0.25, depth) * (1 - heartBurstActive * 0.65);
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(px - size / 2, py - size / 2, size, size * 1.18);
-        ctx.drawImage(p.img, px - size / 2 + 2, py - size / 2 + 2, size - 4, size * 0.85);
-        ctx.restore();
-      }
-
-      // Heart burst & photo particles
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vx *= 0.96;
-        pt.vy *= 0.96;
-        pt.life -= 0.0065;
-
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, pt.life);
-        if (pt.photo) {
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size * 1.18);
-          ctx.drawImage(pt.photo, pt.x - pt.size / 2 + 2, pt.y - pt.size / 2 + 2, pt.size - 4, pt.size * 0.85);
-        } else {
-          ctx.fillStyle = pt.color;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.size * 0.45, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-        if (pt.life <= 0) particles.splice(i, 1);
-      }
-
-      // Sky lights writing Udita ♥ Keyur
-      const nameAlpha = Math.min(1, 0.35 + heartBurstActive * 0.9 + (particles.length ? 0.5 : 0));
-      const scaleW = Math.min(W * 0.78, 680);
-      const scaleH = 135;
-      const topY = H * 0.2;
-      for (let i = 0; i < skyNameDots.length; i++) {
-        const d = skyNameDots[i];
-        const flicker = 0.55 + 0.45 * Math.sin(angle * 7 + d.phase);
-        ctx.fillStyle = `rgba(255, 230, 175, ${nameAlpha * flicker})`;
-        ctx.beginPath();
-        ctx.arc(cx + d.nx * scaleW, topY + d.ny * scaleH, 2.1, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      if (heartBurstActive > 0) heartBurstActive = Math.max(0, heartBurstActive - 0.004);
-      updateCountdown();
-      requestAnimationFrame(draw);
-    }
-    draw();
-  </script>
-</body>
-</html>
+    function startSynthFallback() {
+      stopSynthFallback();
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const melody = [392.0, 440.0, 523.25, 493.88, 440.0, 392.0, 329.63, 392.0];
+      let i = 0;
+      const play = () => {
+        if (!songPlaying || customSongUrl) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = melody[i++ % melody.length];
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.current
