@@ -1,393 +1,337 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Our Little Island ✨</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>2027 Sky Memories — Udita & Keyur</title>
   <style>
-    :root { --night:#10152c; --pink:#ff91c8; --gold:#ffe6a6; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: linear-gradient(#10152c, #22264a 55%, #122d48);
+      background: #070917;
       color: #fff;
       font-family: system-ui, -apple-system, Segoe UI, sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
+      overflow: hidden;
     }
-    header { text-align: center; padding: 22px 12px 8px; }
-    h1 {
-      font-family: Georgia, serif;
-      font-weight: 500;
-      letter-spacing: 1px;
-      margin: 0;
-      font-size: clamp(28px, 6vw, 48px);
-      color: #ffe6c9;
-      text-shadow: 0 0 20px #ff8bc8;
-    }
-    header p { margin: 7px 0; color: #e6d9f5; }
-    .controls {
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .hud {
+      position: fixed;
+      inset: 16px 16px auto;
       display: flex;
-      justify-content: center;
-      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-      padding: 8px 12px;
+      z-index: 10;
+      pointer-events: none;
     }
-    .controls button, .controls label {
-      border: 1px solid #ffffff55;
-      background: #ffffff18;
-      color: #fff;
-      border-radius: 22px;
-      padding: 9px 14px;
+    .hud > * { pointer-events: auto; }
+    .badge {
+      background: rgba(15, 20, 48, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      border-radius: 999px;
       font-size: 14px;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, label.btn {
+      background: rgba(255, 94, 174, 0.25);
+      border: 1px solid rgba(255, 215, 240, 0.45);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
       cursor: pointer;
       backdrop-filter: blur(8px);
     }
-    button:hover, .controls label:hover { background: #ffffff30; }
-    .scene {
-      position: relative;
-      height: min(68vh, 570px);
-      min-height: 410px;
-      margin: 8px auto 0;
-      max-width: 950px;
-      overflow: hidden;
+    button:hover, label.btn:hover { background: rgba(255, 94, 174, 0.45); }
+    .countdown-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 10;
+      background: rgba(10, 14, 34, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      padding: 12px 22px;
       border-radius: 20px;
     }
-    .moon {
-      position: absolute;
-      right: 13%;
-      top: 7%;
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
-      background: #fff0ce;
-      box-shadow: 0 0 35px #ffe8b5aa;
-    }
-    .stars {
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#ffd9ef 1px, transparent 1.5px);
-      background-size: 77px 83px, 113px 121px;
-      background-position: 10px 12px, 40px 20px;
-      opacity: .65;
-    }
-    .water {
-      position: absolute;
-      bottom: 0;
-      width: 100%;
-      height: 45%;
-      background: repeating-linear-gradient(175deg, #173e62 0 12px, #1d5274 13px 15px, #153a5d 16px 28px);
-      opacity: .95;
-    }
-    .island {
-      position: absolute;
-      left: 50%;
-      bottom: 12%;
-      transform: translateX(-50%);
-      width: min(82%, 690px);
-      height: 43%;
-      background: linear-gradient(155deg, #b8d88b, #4f9c72 55%, #286d68);
-      border-radius: 50%;
-      box-shadow: 0 24px 0 #805e55, 0 33px 22px #0008;
-      clip-path: ellipse(50% 50% at 50% 50%);
-    }
-    .path {
-      position: absolute;
-      left: 50%;
-      bottom: 17%;
-      transform: translateX(-50%) rotate(-7deg);
-      width: 25%;
-      height: 21%;
-      background: #e5c99b;
-      border-radius: 50%;
-      filter: drop-shadow(0 3px 2px #886b55);
-    }
-    .tree { position: absolute; bottom: 38%; font-size: clamp(38px, 7vw, 65px); filter: drop-shadow(0 7px 4px #173b30); }
-    .t1 { left: 17%; }
-    .t2 { left: 29%; bottom: 48%; }
-    .t3 { right: 18%; bottom: 43%; }
-    .t4 { right: 30%; font-size: 48px; }
-    .heart {
-      position: absolute;
-      left: 50%;
-      bottom: 42%;
-      transform: translateX(-50%);
-      font-size: clamp(65px, 11vw, 105px);
-      filter: drop-shadow(0 0 22px #ff5eae);
-      animation: pulse 1.8s infinite;
-    }
-    @keyframes pulse { 50% { transform: translateX(-50%) scale(1.12); } }
-    .player {
-      position: absolute;
-      bottom: 23%;
-      transform: translateX(-50%);
+    .countdown { font-size: clamp(24px, 5vw, 40px); font-weight: 700; letter-spacing: 2px; color: #ffe6a6; }
+    .sub { font-size: 12px; color: #e8d8f6; margin-top: 2px; }
+    .polaroids {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      z-index: 4;
-      font-size: 12px;
-      transition: left .16s, bottom .16s;
-      filter: drop-shadow(0 5px 3px #173b30);
+      gap: 10px;
+      z-index: 9;
+      max-width: 92vw;
+      overflow-x: auto;
+      padding-bottom: 4px;
     }
-    .avatar { font-size: 48px; line-height: 1.1; }
-    .player small {
-      font-size: 11px;
-      background: #14213acc;
-      padding: 2px 8px;
-      border-radius: 12px;
-      white-space: nowrap;
+    .polaroid {
+      width: 78px;
+      background: #fff;
+      color: #222;
+      padding: 5px 5px 14px;
+      border-radius: 4px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+      transform: rotate(-3deg);
+      flex: 0 0 auto;
     }
-    .boat { position: absolute; right: 7%; bottom: 11%; font-size: 58px; animation: float 3s ease-in-out infinite; }
-    @keyframes float { 50% { transform: translateY(-9px) rotate(2deg); } }
-    .panel {
-      background: #ffffff12;
-      border: 1px solid #ffffff2c;
-      border-radius: 18px;
-      padding: 15px;
-      backdrop-filter: blur(10px);
-      text-align: center;
-    }
-    .panel h2 { font-family: Georgia, serif; font-weight: 500; color: #ffe6c9; margin: 2px 0 8px; }
-    .panel p { margin: 6px; color: #eee1f4; }
-    input[type=text] {
-      padding: 9px;
-      border-radius: 12px;
-      border: 1px solid #ffffff55;
-      background: #111a35;
-      color: #fff;
-      margin: 4px;
-    }
-    #memory { display: none; margin: 12px auto; max-width: 280px; border-radius: 12px; }
-    #memory img { width: 100%; border-radius: 12px; }
-    #message { color: #ffe6c9; min-height: 24px; margin-top: 8px; }
-    .floatemoji {
-      position: absolute;
-      font-size: 28px;
-      pointer-events: none;
-      animation: rise 2.4s linear forwards;
-      z-index: 8;
-    }
-    @keyframes rise { to { transform: translateY(-250px) rotate(25deg); opacity: 0; } }
-    .cards { display: flex; justify-content: center; gap: 24px; font-size: 46px; padding: 10px 0; }
-    footer { text-align: center; color: #b8b5d0; font-size: 12px; padding: 0 12px 24px; }
-    @media(max-width:520px) {
-      .scene { height: 470px; }
-      .island { width: 94%; height: 38%; }
-      .path { width: 32%; }
-      .player { bottom: 22%; }
-      .tree { bottom: 34%; }
-      .heart { bottom: 40%; }
-    }
+    .polaroid:nth-child(even) { transform: rotate(3deg); }
+    .polaroid img { width: 100%; height: 64px; object-fit: cover; display: block; background: #eee; }
+    .polaroid span { display: block; font-size: 9px; text-align: center; margin-top: 3px; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Our Little Island ✨</h1>
-    <p>A tiny world, made just for us.</p>
-  </header>
+  <canvas id="c"></canvas>
 
-  <section class="panel" style="max-width:850px;margin:10px auto;padding:14px 16px">
-    <h2>Play together online 💗</h2>
-    <p id="netStatus">Create a private room, then send the room code to your partner (same browser tabs sync automatically).</p>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center">
-      <button onclick="createRoom()" style="border:1px solid #ffffff55;background:#a63e83;color:#fff;border-radius:20px;padding:10px 15px;cursor:pointer">Create room (Udita)</button>
-      <input id="roomCode" type="text" placeholder="Paste Keyur's room code" autocomplete="off" style="width:min(260px,65vw)">
-      <button onclick="joinRoom()" style="border:1px solid #ffffff55;background:#ffffff20;color:#fff;border-radius:20px;padding:10px 15px;cursor:pointer">Join room (Keyur)</button>
+  <div class="hud">
+    <div class="badge">✨ <strong>Udita &amp; Keyur</strong> — 2027 Sky Edition</div>
+    <div class="actions">
+      <label class="btn">📷 Add Polaroids <input id="photoInput" type="file" accept="image/*" multiple hidden></label>
+      <button id="burstBtn">💖 Heart Burst (Midnight)</button>
+      <button id="testCdBtn">⏱ 5s Demo Countdown</button>
     </div>
-    <p style="font-size:12px;color:#e7d9f2">
-      Room code: <strong id="myRoomCode" style="color:#ffe6a6;user-select:all">Not created yet</strong>
-      <button onclick="copyRoomCode()" style="border:0;background:#ffffff20;color:#fff;border-radius:12px;padding:5px 9px;cursor:pointer">Copy</button>
-    </p>
-  </section>
-
-  <div class="controls">
-    <button onclick="move(-1)">◀ Move</button>
-    <button onclick="move(1)">Move ▶</button>
-    <button onclick="kiss()">💗 Send love</button>
-    <button onclick="fireworks()">🎆 Fireworks</button>
-    <button onclick="toggleMusic()" id="musicBtn">♫ Music: off</button>
-    <label>📷 Add memory <input type="file" accept="image/*" hidden onchange="addPhoto(event)"></label>
   </div>
 
-  <div class="scene" id="scene">
-    <div class="stars"></div>
-    <div class="moon"></div>
-    <div class="water"></div>
-    <div class="island"></div>
-    <div class="path"></div>
-    <div class="tree t1">🌴</div>
-    <div class="tree t2">🌳</div>
-    <div class="tree t3">🌴</div>
-    <div class="tree t4">🌲</div>
-    <div class="heart">💖</div>
-    <div class="boat">🛶</div>
-    <div class="player" id="playerUdita" style="left:42%"><div class="avatar">👩🏻‍🦰</div><small>Udita</small></div>
-    <div class="player" id="playerKeyur" style="left:57%"><div class="avatar">🧑🏻‍🦱</div><small>Keyur</small></div>
+  <div class="polaroids" id="polaroids"></div>
+
+  <div class="countdown-wrap">
+    <div class="countdown" id="cd">00:00:00</div>
+    <div class="sub" id="status">Tap "Heart Burst" or wait for 2027</div>
   </div>
-
-  <section style="max-width:850px;margin:16px auto 24px;padding:0 14px">
-    <div class="panel">
-      <h2>Meet Udita &amp; Keyur 💗</h2>
-      <div class="cards">👩🏻‍🦰 💞 🧑🏻‍🦱</div>
-      <div id="message"></div>
-      <div id="memory"><img id="memoryImg" alt="Saved memory"></div>
-    </div>
-  </section>
-
-  <footer>Use ← / → arrow keys to move your character.</footer>
 
   <script>
-    const state = {
-      role: 'udita', // 'udita' controls playerUdita, 'keyur' controls playerKeyur
-      room: '',
-      pos: { udita: 42, keyur: 57 }
-    };
-    let channel = null;
-    let audioCtx = null;
-    let musicTimer = null;
-
-    function renderPlayers() {
-      document.getElementById('playerUdita').style.left = state.pos.udita + '%';
-      document.getElementById('playerKeyur').style.left = state.pos.keyur + '%';
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
     }
+    window.addEventListener('resize', resize);
+    resize();
 
-    function bindRoomChannel(code) {
-      if (channel) channel.close();
-      state.room = code;
-      channel = new BroadcastChannel('island_room_' + code);
-      channel.onmessage = (e) => {
-        const msg = e.data;
-        if (!msg) return;
-        if (msg.type === 'pos') {
-          state.pos = msg.pos;
-          renderPlayers();
-        } else if (msg.type === 'burst') {
-          spawnEmojis(msg.emojis, msg.text, false);
-        } else if (msg.type === 'photo') {
-          showMemory(msg.src, false);
+    const NAMES_TEXT = 'UDITA ♥ KEYUR';
+    const photos = []; // { img, label }
+    const particles = [];
+    const skyNameDots = [];
+    let heartBurstActive = 0;
+    let demoTarget = null;
+
+    // Sample sky-writing points for names
+    function buildNameParticles() {
+      skyNameDots.length = 0;
+      const off = document.createElement('canvas');
+      off.width = 700;
+      off.height = 140;
+      const octx = off.getContext('2d');
+      octx.fillStyle = '#fff';
+      octx.font = 'bold 68px Georgia, serif';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText(NAMES_TEXT, off.width / 2, off.height / 2);
+      const data = octx.getImageData(0, 0, off.width, off.height).data;
+      for (let y = 0; y < off.height; y += 6) {
+        for (let x = 0; x < off.width; x += 6) {
+          if (data[(y * off.width + x) * 4 + 3] > 140) {
+            skyNameDots.push({
+              nx: (x - off.width / 2) / off.width,
+              ny: (y - off.height / 2) / off.height,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
         }
-      };
-    }
-
-    function createRoom() {
-      const code = 'ISL-' + Math.random().toString(36).slice(2, 7).toUpperCase();
-      state.role = 'udita';
-      document.getElementById('myRoomCode').textContent = code;
-      document.getElementById('roomCode').value = code;
-      document.getElementById('netStatus').textContent = 'Room created as Udita. Share code ' + code + ' with Keyur.';
-      bindRoomChannel(code);
-      channel.postMessage({ type: 'pos', pos: state.pos });
-    }
-
-    function joinRoom() {
-      const code = document.getElementById('roomCode').value.trim().toUpperCase();
-      if (!code) return alert('Please enter a room code.');
-      state.role = 'keyur';
-      document.getElementById('myRoomCode').textContent = code;
-      document.getElementById('netStatus').textContent = 'Joined room ' + code + ' as Keyur.';
-      bindRoomChannel(code);
-    }
-
-    function copyRoomCode() {
-      const code = document.getElementById('myRoomCode').textContent;
-      if (code === 'Not created yet') return;
-      navigator.clipboard?.writeText(code);
-      document.getElementById('message').textContent = 'Copied room code: ' + code;
-    }
-
-    function move(dir) {
-      const next = Math.min(78, Math.max(22, state.pos[state.role] + dir * 4));
-      state.pos[state.role] = next;
-      renderPlayers();
-      channel?.postMessage({ type: 'pos', pos: state.pos });
-    }
-
-    function spawnEmojis(emojis, text, broadcast = true) {
-      const scene = document.getElementById('scene');
-      for (let i = 0; i < 14; i++) {
-        const el = document.createElement('div');
-        el.className = 'floatemoji';
-        el.textContent = emojis[i % emojis.length];
-        el.style.left = (15 + Math.random() * 70) + '%';
-        el.style.bottom = (22 + Math.random() * 35) + '%';
-        scene.appendChild(el);
-        setTimeout(() => el.remove(), 2400);
       }
-      document.getElementById('message').textContent = text;
-      if (broadcast) channel?.postMessage({ type: 'burst', emojis, text });
+    }
+    buildNameParticles();
+
+    // Seed placeholder Polaroids
+    function makePlaceholder(title, bg) {
+      const p = document.createElement('canvas');
+      p.width = 200; p.height = 160;
+      const g = p.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 200, 160);
+      grad.addColorStop(0, bg);
+      grad.addColorStop(1, '#1d224f');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 200, 160);
+      g.fillStyle = '#ffe6c9';
+      g.font = 'bold 26px Georgia, serif';
+      g.textAlign = 'center';
+      g.fillText(title, 100, 90);
+      const img = new Image();
+      img.src = p.toDataURL();
+      return img;
     }
 
-    function kiss() {
-      spawnEmojis(['💗', '💖', '✨', '💕'], 'Love sent across the island!');
+    function addPolaroid(img, label) {
+      photos.push({ img, label });
+      const card = document.createElement('div');
+      card.className = 'polaroid';
+      const clone = document.createElement('img');
+      clone.src = img.src;
+      const cap = document.createElement('span');
+      cap.textContent = label;
+      card.append(clone, cap);
+      document.getElementById('polaroids').appendChild(card);
     }
 
-    function fireworks() {
-      spawnEmojis(['🎆', '🎇', '✨', '🌟'], 'Fireworks over the lagoon!');
-    }
+    addPolaroid(makePlaceholder('Udita', '#ff5eae'), 'Us #1');
+    addPolaroid(makePlaceholder('Keyur', '#6e8dff'), 'Us #2');
+    addPolaroid(makePlaceholder('2027', '#ffb86c'), '2027');
 
-    function showMemory(src, broadcast = true) {
-      const box = document.getElementById('memory');
-      const img = document.getElementById('memoryImg');
-      img.src = src;
-      box.style.display = 'block';
-      document.getElementById('message').textContent = 'A new memory was added!';
-      if (broadcast) channel?.postMessage({ type: 'photo', src });
-    }
-
-    function addPhoto(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => showMemory(reader.result, true);
-      reader.readAsDataURL(file);
-    }
-
-    function toggleMusic() {
-      const btn = document.getElementById('musicBtn');
-      if (musicTimer) {
-        clearInterval(musicTimer);
-        musicTimer = null;
-        btn.textContent = '♫ Music: off';
-        return;
-      }
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
-      let idx = 0;
-      const playNote = () => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = notes[idx++ % notes.length];
-        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.9);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.95);
-      };
-      playNote();
-      musicTimer = setInterval(playNote, 900);
-      btn.textContent = '♫ Music: on';
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') move(-1);
-      if (e.key === 'ArrowRight') move(1);
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      [...e.target.files].forEach((file, i) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => addPolaroid(img, `Memory ${photos.length + 1}`);
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
     });
+
+    function heartPoint(t) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      return { x, y };
+    }
+
+    function triggerHeartBurst() {
+      heartBurstActive = 1.0;
+      const cx = W * 0.5;
+      const cy = H * 0.42;
+      const scale = Math.min(W, H) * 0.017;
+
+      for (let i = 0; i < 240; i++) {
+        const t = (i / 240) * Math.PI * 2;
+        const hp = heartPoint(t);
+        const tx = cx + hp.x * scale;
+        const ty = cy + hp.y * scale;
+        const p = photos[i % photos.length];
+        particles.push({
+          x: cx + (Math.random() - 0.5) * 40,
+          y: cy + (Math.random() - 0.5) * 40,
+          vx: (tx - cx) * 0.045 + (Math.random() - 0.5) * 2,
+          vy: (ty - cy) * 0.045 + (Math.random() - 0.5) * 2,
+          tx, ty,
+          size: i % 5 === 0 ? 28 : 8,
+          photo: i % 5 === 0 ? p.img : null,
+          color: `hsl(${325 + Math.random() * 55}, 100%, ${65 + Math.random() * 25}%)`,
+          life: 1.0
+        });
+      }
+      document.getElementById('status').textContent = 'Happy New Year 2027 — Udita ♥ Keyur';
+    }
+
+    document.getElementById('burstBtn').addEventListener('click', triggerHeartBurst);
+    document.getElementById('testCdBtn').addEventListener('click', () => {
+      demoTarget = Date.now() + 5000;
+      document.getElementById('status').textContent = 'Countdown started...';
+    });
+
+    function updateCountdown() {
+      const now = Date.now();
+      let target = demoTarget;
+      if (!target) {
+        const yr = new Date().getFullYear();
+        const nextNewYear = new Date(yr + 1, 0, 1, 0, 0, 0).getTime();
+        target = nextNewYear;
+      }
+      const diff = Math.max(0, target - now);
+      if (demoTarget && diff === 0) {
+        demoTarget = null;
+        triggerHeartBurst();
+      }
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      document.getElementById('cd').textContent = `${h}:${m}:${s}`;
+    }
+
+    let angle = 0;
+    function draw() {
+      angle += 0.008;
+      ctx.fillStyle = 'rgba(7, 9, 23, 0.24)';
+      ctx.fillRect(0, 0, W, H);
+
+      // 3D orbiting photo ball before burst
+      const cx = W * 0.5;
+      const cy = H * 0.45;
+      const radius = Math.min(W, H) * 0.16;
+      const count = Math.max(8, photos.length * 4);
+
+      for (let i = 0; i < count; i++) {
+        const phi = Math.acos(-1 + (2 * i) / count);
+        const theta = Math.sqrt(count * Math.PI) * phi + angle;
+        const x3 = Math.cos(theta) * Math.sin(phi);
+        const y3 = Math.cos(phi);
+        const z3 = Math.sin(theta) * Math.sin(phi);
+        const depth = (z3 + 1.5) / 2.5;
+        const px = cx + x3 * radius;
+        const py = cy + y3 * radius;
+        const size = 26 * depth;
+        const p = photos[i % photos.length];
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.25, depth) * (1 - heartBurstActive * 0.65);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(px - size / 2, py - size / 2, size, size * 1.18);
+        ctx.drawImage(p.img, px - size / 2 + 2, py - size / 2 + 2, size - 4, size * 0.85);
+        ctx.restore();
+      }
+
+      // Heart burst & photo particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vx *= 0.96;
+        pt.vy *= 0.96;
+        pt.life -= 0.0065;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life);
+        if (pt.photo) {
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size * 1.18);
+          ctx.drawImage(pt.photo, pt.x - pt.size / 2 + 2, pt.y - pt.size / 2 + 2, pt.size - 4, pt.size * 0.85);
+        } else {
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      // Sky lights writing Udita ♥ Keyur
+      const nameAlpha = Math.min(1, 0.35 + heartBurstActive * 0.9 + (particles.length ? 0.5 : 0));
+      const scaleW = Math.min(W * 0.78, 680);
+      const scaleH = 135;
+      const topY = H * 0.2;
+      for (let i = 0; i < skyNameDots.length; i++) {
+        const d = skyNameDots[i];
+        const flicker = 0.55 + 0.45 * Math.sin(angle * 7 + d.phase);
+        ctx.fillStyle = `rgba(255, 230, 175, ${nameAlpha * flicker})`;
+        ctx.beginPath();
+        ctx.arc(cx + d.nx * scaleW, topY + d.ny * scaleH, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (heartBurstActive > 0) heartBurstActive = Math.max(0, heartBurstActive - 0.004);
+      updateCountdown();
+      requestAnimationFrame(draw);
+    }
+    draw();
   </script>
 </body>
 </html>
-function renderPlayers() {
-      const u = document.getElementById('playerUdita');
-      const k = document.getElementById('playerKeyur');
-      u.style.left = state.pos.udita + '%';
-      k.style.left = state.pos.keyur + '%';
-      u.style.zIndex = '20';
-      k.style.zIndex = '20';
-      const uAv = u.querySelector('.avatar');
-      const kAv = k.querySelector('.avatar');
-      if (!uAv.textContent.trim()) uAv.textContent = '👩';
-      if (!kAv.textContent.trim()) kAv.textContent = '🧑';
-    }
-    window.addEventListener('DOMContentLoaded', renderPlayers);
