@@ -378,3 +378,16 @@
   </script>
 </body>
 </html>
+function renderPlayers() {
+      const u = document.getElementById('playerUdita');
+      const k = document.getElementById('playerKeyur');
+      u.style.left = state.pos.udita + '%';
+      k.style.left = state.pos.keyur + '%';
+      u.style.zIndex = '20';
+      k.style.zIndex = '20';
+      const uAv = u.querySelector('.avatar');
+      const kAv = k.querySelector('.avatar');
+      if (!uAv.textContent.trim()) uAv.textContent = '👩';
+      if (!kAv.textContent.trim()) kAv.textContent = '🧑';
+    }
+    window.addEventListener('DOMContentLoaded', renderPlayers);
