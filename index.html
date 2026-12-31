@@ -1,243 +1,291 @@
 
-</html>
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Keyur &amp; Udita Island</title>
-    <style>
-      :root {
-        --bg: #fdf8f5;
-        --card: #ffffff;
-        --text: #2b2320;
-        --muted: #6f5e57;
-        --accent: #d96b6b;
-        --accent-soft: #fce8e8;
-        --border: #efe2dc;
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Keyur &amp; Udita 3D Island</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body, html { width: 100%; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #87ceeb; }
+    #canvas-container { width: 100%; height: 100%; position: relative; }
+
+    /* Lobby Overlay */
+    #lobby {
+      position: fixed; inset: 0; z-index: 50;
+      background: linear-gradient(135deg, rgba(255, 214, 214, 0.92), rgba(224, 242, 241, 0.92));
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .lobby-card {
+      background: #fff; border-radius: 24px; padding: 2rem; max-width: 400px; width: 100%;
+      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+    }
+    .lobby-card h1 { font-size: 1.7rem; color: #2b2320; margin-bottom: 0.4rem; }
+    .lobby-card p { color: #6f5e57; font-size: 0.92rem; margin-bottom: 1.4rem; }
+    .role-select { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+    .role-btn {
+      flex: 1; padding: 0.7rem; border-radius: 14px; border: 2px solid #efe2dc;
+      background: #fff; font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .role-btn.active { border-color: #d96b6b; background: #fce8e8; color: #d96b6b; }
+    input[type="text"] {
+      width: 100%; padding: 0.75rem 1rem; border-radius: 12px; border: 2px solid #efe2dc;
+      font-size: 1rem; text-align: center; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.9rem;
+    }
+    .primary-btn, .secondary-btn {
+      width: 100%; padding: 0.8rem; border-radius: 14px; border: none; font-size: 1rem;
+      font-weight: 600; cursor: pointer; margin-bottom: 0.6rem;
+    }
+    .primary-btn { background: #d96b6b; color: #fff; }
+    .secondary-btn { background: #f3e5e0; color: #2b2320; }
+    .solo-link { font-size: 0.85rem; color: #6f5e57; text-decoration: underline; cursor: pointer; display: inline-block; margin-top: 0.4rem; }
+
+    /* HUD */
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; display: none; }
+    .top-bar {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+    }
+    .pill {
+      pointer-events: auto; background: rgba(255,255,255,0.88); backdrop-filter: blur(6px);
+      padding: 0.45rem 0.9rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      color: #2b2320; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    /* Toast / Love Message */
+    #toast {
+      position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(217, 107, 107, 0.95); color: #fff; padding: 0.6rem 1.2rem;
+      border-radius: 999px; font-weight: 600; font-size: 0.95rem;
+      opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(217, 107, 107, 0.35);
+    }
+    #toast.show { opacity: 1; }
+
+    /* Action Buttons */
+    .actions {
+      position: absolute; bottom: 18px; right: 14px; pointer-events: auto;
+      display: grid; grid-template-columns: repeat(2, auto); gap: 0.5rem;
+    }
+    .act-btn {
+      background: rgba(255,255,255,0.92); border: none; border-radius: 16px;
+      padding: 0.6rem 0.85rem; font-size: 0.85rem; font-weight: 600; color: #2b2320;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12); cursor: pointer; active: transform scale(0.95);
+    }
+    .act-btn:active { transform: scale(0.94); }
+
+    /* Mobile D-Pad */
+    .dpad {
+      position: absolute; bottom: 18px; left: 14px; pointer-events: auto;
+      display: grid; grid-template-columns: 44px 44px 44px; grid-template-rows: 44px 44px; gap: 6px;
+    }
+    .dpad button {
+      background: rgba(255,255,255,0.85); border: none; border-radius: 12px;
+      font-size: 1.1rem; font-weight: bold; color: #2b2320; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .dpad .empty { background: transparent; box-shadow: none; pointer-events: none; }
+
+    /* Polaroid Modal */
+    #polaroid-modal {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.55);
+      display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .polaroid-card {
+      background: #fff; padding: 14px 14px 26px; border-radius: 6px; max-width: 300px; width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35); text-align: center; transform: rotate(-1.5deg);
+    }
+    .polaroid-img {
+      width: 100%; aspect-ratio: 1/1; background: #fce8e8; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center; font-size: 3rem;
+      overflow: hidden; margin-bottom: 12px;
+    }
+    .polaroid-img img { width: 100%; height: 100%; object-fit: cover; }
+    .polaroid-caption { font-family: "Comic Sans MS", cursive, sans-serif; color: #2b2320; font-size: 1.05rem; margin-bottom: 12px; }
+    .close-btn {
+      background: #d96b6b; color: #fff; border: none; padding: 0.45rem 1.2rem;
+      border-radius: 999px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lobby -->
+  <div id="lobby">
+    <div class="lobby-card">
+      <h1>Keyur &amp; Udita Island 🏝️</h1>
+      <p>Choose your avatar &amp; play together online in 3D!</p>
+      <div class="role-select">
+        <button class="role-btn active" id="role-udita" onclick="selectRole('Udita')">👧 Udita</button>
+        <button class="role-btn" id="role-keyur" onclick="selectRole('Keyur')">👦 Keyur</button>
+      </div>
+      <input type="text" id="room-input" placeholder="ROOM CODE (e.g. LOVE)" maxlength="8" />
+      <button class="primary-btn" onclick="createRoom()">Create Online Room</button>
+      <button class="secondary-btn" onclick="joinRoom()">Join Partner's Room</button>
+      <span class="solo-link" onclick="startSolo()">Explore Solo first →</span>
+      <p id="lobby-status" style="margin-top:0.75rem; color:#d96b6b; font-weight:600;"></p>
+    </div>
+  </div>
+
+  <!-- Game HUD -->
+  <div id="hud">
+    <div class="top-bar">
+      <div class="pill" id="room-badge">Room: SOLO</div>
+      <div class="pill" id="status-badge">WASD / Arrows / Pad to move</div>
+    </div>
+    <div id="toast"></div>
+
+    <div class="dpad">
+      <div class="empty"></div>
+      <button ontouchstart="setMove('up',true)" ontouchend="setMove('up',false)" onmousedown="setMove('up',true)" onmouseup="setMove('up',false)">▲</button>
+      <div class="empty"></div>
+      <button ontouchstart="setMove('left',true)" ontouchend="setMove('left',false)" onmousedown="setMove('left',true)" onmouseup="setMove('left',false)">◀</button>
+      <button ontouchstart="setMove('down',true)" ontouchend="setMove('down',false)" onmousedown="setMove('down',true)" onmouseup="setMove('down',false)">▼</button>
+      <button ontouchstart="setMove('right',true)" ontouchend="setMove('right',false)" onmousedown="setMove('right',true)" onmouseup="setMove('right',false)">▶</button>
+    </div>
+
+    <div class="actions">
+      <button class="act-btn" onclick="doAction('hug')">🤗 Hug</button>
+      <button class="act-btn" onclick="doAction('kiss')">😘 Kiss</button>
+      <button class="act-btn" onclick="doAction('love')">❤️ Love You</button>
+      <button class="act-btn" onclick="doAction('dance')">💃 Dance</button>
+    </div>
+  </div>
+
+  <!-- Polaroid Popup -->
+  <div id="polaroid-modal" onclick="closePolaroid()">
+    <div class="polaroid-card" onclick="event.stopPropagation()">
+      <div class="polaroid-img" id="p-img">📸</div>
+      <div class="polaroid-caption" id="p-cap">Memory</div>
+      <button class="close-btn" onclick="closePolaroid()">Close</button>
+    </div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <!-- Three.js & PeerJS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <script>
+    // --- Config: Add your real photo URLs inside `img`! ---
+    const MEMORIES = [
+      { x: -6, z: -4, title: "Our First Memory ✨", caption: "Where our story quietly began.", emoji: "✨", img: "" },
+      { x: 6, z: -5, title: "Best Drive & Laughs 🚗", caption: "Favorite playlist & endless talks.", emoji: "🗺️", img: "" },
+      { x: -5, z: 6, title: "Cozy Evening ☕", caption: "Simple moments that feel like magic.", emoji: "☕", img: "" },
+      { x: 5, z: 5, title: "Always Us ❤️", caption: "More adventures waiting ahead!", emoji: "💖", img: "" }
+    ];
+
+    let myRole = "Udita";
+    let peer = null, conn = null;
+    let gameStarted = false;
+    let myAction = null, actionTimer = 0;
+    let partnerAction = null, partnerActionTimer = 0;
+
+    // Input state
+    const keys = { up: false, down: false, left: false, right: false };
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") keys.up = true;
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.down = true;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+    });
+    window.addEventListener("keyup", e => {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") keys.up = false;
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.down = false;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+    });
+    function setMove(dir, val) { keys[dir] = val; }
+
+    function selectRole(role) {
+      myRole = role;
+      document.getElementById("role-udita").classList.toggle("active", role === "Udita");
+      document.getElementById("role-keyur").classList.toggle("active", role === "Keyur");
+    }
+
+    // --- Three.js Scene ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9adbf6);
+    scene.fog = new THREE.Fog(0x9adbf6, 30, 85);
+
+    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.getElementById("canvas-container").appendChild(renderer.domElement);
+
+    // Lights
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xffeedd, 0.9));
+    const sun = new THREE.DirectionalLight(0xfff5e0, 1.0);
+    sun.position.set(15, 25, 10);
+    sun.castShadow = true;
+    scene.add(sun);
+
+    // Ocean
+    const ocean = new THREE.Mesh(
+      new THREE.CircleGeometry(90, 48),
+      new THREE.MeshStandardMaterial({ color: 0x38a3d1, roughness: 0.25, metalness: 0.1 })
+    );
+    ocean.rotation.x = -Math.PI / 2;
+    ocean.position.y = -0.3;
+    scene.add(ocean);
+
+    // Island Sand & Grass
+    const sand = new THREE.Mesh(
+      new THREE.CylinderGeometry(13.5, 15, 1.2, 40),
+      new THREE.MeshStandardMaterial({ color: 0xf6d7a7, roughness: 0.9 })
+    );
+    sand.position.y = -0.5;
+    sand.receiveShadow = true;
+    scene.add(sand);
+
+    const grass = new THREE.Mesh(
+      new THREE.CylinderGeometry(10.8, 11.4, 0.5, 36),
+      new THREE.MeshStandardMaterial({ color: 0x7bc67e, roughness: 0.85 })
+    );
+    grass.position.y = 0.05;
+    grass.receiveShadow = true;
+    scene.add(grass);
+
+    // Palm Trees
+    function addPalm(x, z, rot = 0) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.28, 3.8, 8),
+        new THREE.MeshStandardMaterial({ color: 0x8d5b3c })
+      );
+      trunk.position.y = 1.9;
+      trunk.rotation.z = 0.08;
+      trunk.castShadow = true;
+      g.add(trunk);
+
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e8b57 });
+      for (let i = 0; i < 6; i++) {
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.6, 2.2, 5), leafMat);
+        leaf.position.set(0.15, 3.8, 0);
+        leaf.rotation.z = Math.PI / 2.2;
+        leaf.rotation.y = (i * Math.PI * 2) / 6;
+        leaf.castShadow = true;
+        g.add(leaf);
       }
+      g.position.set(x, 0.2, z);
+      g.rotation.y = rot;
+      scene.add(g);
+    }
+    addPalm(-8.5, -1, 0.4);
+    addPalm(8.8, 1, 1.8);
+    addPalm(-2, -9.2, 2.5);
+    addPalm(2, 9.2, 0.9);
 
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
+    // Cozy Campfire in center
+    const fireRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.7, 0.16, 8, 12),
+      new THREE.MeshStandardMaterial({ color: 0x777777 })
+    );
+    fireRing.rotation.x = Math.PI / 2;
+    fireRing.position.y = 0.35;
+    scene.add(fireRing);
 
-      body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.6;
-      }
-
-      /* Hero */
-      header {
-        background: linear-gradient(135deg, #ffd6d6 0%, #fff1e6 50%, #e0f2f1 100%);
-        padding: 5rem 1.5rem 4rem;
-        text-align: center;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .badge {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.85);
-        color: var(--accent);
-        padding: 0.35rem 0.9rem;
-        border-radius: 999px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        margin-bottom: 1rem;
-        border: 1px solid var(--border);
-      }
-
-      header h1 {
-        font-size: clamp(2.1rem, 5vw, 3.2rem);
-        letter-spacing: -0.02em;
-        margin-bottom: 0.75rem;
-      }
-
-      header p {
-        max-width: 560px;
-        margin: 0 auto 1.75rem;
-        color: var(--muted);
-        font-size: 1.05rem;
-      }
-
-      .btn {
-        display: inline-block;
-        background: var(--accent);
-        color: #fff;
-        text-decoration: none;
-        padding: 0.75rem 1.5rem;
-        border-radius: 999px;
-        font-weight: 600;
-        transition: transform 0.15s ease, opacity 0.15s ease;
-      }
-
-      .btn:hover {
-        transform: translateY(-2px);
-        opacity: 0.92;
-      }
-
-      /* Container */
-      main {
-        max-width: 980px;
-        margin: 0 auto;
-        padding: 3rem 1.25rem 4rem;
-      }
-
-      section {
-        margin-bottom: 3.5rem;
-      }
-
-      h2 {
-        font-size: 1.6rem;
-        margin-bottom: 1.25rem;
-        text-align: center;
-      }
-
-      /* Cards Grid */
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 1.25rem;
-      }
-
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 1.5rem;
-        box-shadow: 0 6px 20px rgba(43, 35, 32, 0.04);
-      }
-
-      .card .icon {
-        font-size: 1.8rem;
-        margin-bottom: 0.6rem;
-      }
-
-      .card h3 {
-        font-size: 1.15rem;
-        margin-bottom: 0.4rem;
-      }
-
-      .card p {
-        color: var(--muted);
-        font-size: 0.95rem;
-      }
-
-      /* Gallery */
-      .gallery {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1rem;
-      }
-
-      .photo-box {
-        background: var(--accent-soft);
-        border: 1px dashed var(--accent);
-        border-radius: 14px;
-        aspect-ratio: 4 / 3;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--accent);
-        font-weight: 600;
-        font-size: 0.95rem;
-        overflow: hidden;
-      }
-
-      .photo-box img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      /* Note Box */
-      .note {
-        background: var(--card);
-        border-left: 4px solid var(--accent);
-        border-radius: 12px;
-        padding: 1.75rem;
-        border-top: 1px solid var(--border);
-        border-right: 1px solid var(--border);
-        border-bottom: 1px solid var(--border);
-        text-align: center;
-      }
-
-      .note p {
-        font-size: 1.05rem;
-        color: var(--muted);
-        max-width: 640px;
-        margin: 0 auto;
-      }
-
-      footer {
-        text-align: center;
-        padding: 1.75rem 1rem;
-        color: var(--muted);
-        font-size: 0.9rem;
-        border-top: 1px solid var(--border);
-        background: #fff;
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <div class="badge">Our Little World</div>
-      <h1>Keyur &amp; Udita Island</h1>
-      <p>
-        A cozy corner of the internet for our favorite memories, little adventures,
-        inside jokes, and everything we're dreaming up next.
-      </p>
-      <a class="btn" href="#memories">Explore Memories</a>
-    </header>
-
-    <main>
-      <section id="memories">
-        <h2>Our Highlights</h2>
-        <div class="grid">
-          <div class="card">
-            <div class="icon">✨</div>
-            <h3>First Moments</h3>
-            <p>The conversations, laughs, and small moments that started it all.</p>
-          </div>
-          <div class="card">
-            <div class="icon">🗺️</div>
-            <h3>Trips &amp; Drives</h3>
-            <p>New places, playlists, and collecting memories along the way.</p>
-          </div>
-          <div class="card">
-            <div class="icon">☕</div>
-            <h3>Everyday Joy</h3>
-            <p>Simple evenings, favorite foods, and always cheering each other on.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="gallery">
-        <h2>Photo Corner</h2>
-        <div class="gallery">
-          <div class="photo-box">Photo 1 (Add image)</div>
-          <div class="photo-box">Photo 2 (Add image)</div>
-          <div class="photo-box">Photo 3 (Add image)</div>
-        </div>
-      </section>
-
-      <section>
-        <h2>A Little Note</h2>
-        <div class="note">
-          <p>
-            "Here's to every laugh we've shared and all the memories still waiting
-            for us on our little island."
-          </p>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      Made with ❤️ for Keyur &amp; Udita Island
-    </footer>
-  </body>
-</html>
-
+    const flame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.38, 0.9, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff7
