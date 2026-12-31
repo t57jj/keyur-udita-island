@@ -10,3 +10,244 @@
     <h1>Keyur &amp; Udita Island</h1>
   </body>
 </html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Keyur &amp; Udita Island</title>
+    <style>
+      :root {
+        --bg: #fdf8f5;
+        --card: #ffffff;
+        --text: #2b2320;
+        --muted: #6f5e57;
+        --accent: #d96b6b;
+        --accent-soft: #fce8e8;
+        --border: #efe2dc;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      /* Hero */
+      header {
+        background: linear-gradient(135deg, #ffd6d6 0%, #fff1e6 50%, #e0f2f1 100%);
+        padding: 5rem 1.5rem 4rem;
+        text-align: center;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.85);
+        color: var(--accent);
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        border: 1px solid var(--border);
+      }
+
+      header h1 {
+        font-size: clamp(2.1rem, 5vw, 3.2rem);
+        letter-spacing: -0.02em;
+        margin-bottom: 0.75rem;
+      }
+
+      header p {
+        max-width: 560px;
+        margin: 0 auto 1.75rem;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .btn {
+        display: inline-block;
+        background: var(--accent);
+        color: #fff;
+        text-decoration: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 999px;
+        font-weight: 600;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        opacity: 0.92;
+      }
+
+      /* Container */
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 3rem 1.25rem 4rem;
+      }
+
+      section {
+        margin-bottom: 3.5rem;
+      }
+
+      h2 {
+        font-size: 1.6rem;
+        margin-bottom: 1.25rem;
+        text-align: center;
+      }
+
+      /* Cards Grid */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.25rem;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 6px 20px rgba(43, 35, 32, 0.04);
+      }
+
+      .card .icon {
+        font-size: 1.8rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .card h3 {
+        font-size: 1.15rem;
+        margin-bottom: 0.4rem;
+      }
+
+      .card p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      /* Gallery */
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+
+      .photo-box {
+        background: var(--accent-soft);
+        border: 1px dashed var(--accent);
+        border-radius: 14px;
+        aspect-ratio: 4 / 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 0.95rem;
+        overflow: hidden;
+      }
+
+      .photo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* Note Box */
+      .note {
+        background: var(--card);
+        border-left: 4px solid var(--accent);
+        border-radius: 12px;
+        padding: 1.75rem;
+        border-top: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        text-align: center;
+      }
+
+      .note p {
+        font-size: 1.05rem;
+        color: var(--muted);
+        max-width: 640px;
+        margin: 0 auto;
+      }
+
+      footer {
+        text-align: center;
+        padding: 1.75rem 1rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+        border-top: 1px solid var(--border);
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="badge">Our Little World</div>
+      <h1>Keyur &amp; Udita Island</h1>
+      <p>
+        A cozy corner of the internet for our favorite memories, little adventures,
+        inside jokes, and everything we're dreaming up next.
+      </p>
+      <a class="btn" href="#memories">Explore Memories</a>
+    </header>
+
+    <main>
+      <section id="memories">
+        <h2>Our Highlights</h2>
+        <div class="grid">
+          <div class="card">
+            <div class="icon">✨</div>
+            <h3>First Moments</h3>
+            <p>The conversations, laughs, and small moments that started it all.</p>
+          </div>
+          <div class="card">
+            <div class="icon">🗺️</div>
+            <h3>Trips &amp; Drives</h3>
+            <p>New places, playlists, and collecting memories along the way.</p>
+          </div>
+          <div class="card">
+            <div class="icon">☕</div>
+            <h3>Everyday Joy</h3>
+            <p>Simple evenings, favorite foods, and always cheering each other on.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="gallery">
+        <h2>Photo Corner</h2>
+        <div class="gallery">
+          <div class="photo-box">Photo 1 (Add image)</div>
+          <div class="photo-box">Photo 2 (Add image)</div>
+          <div class="photo-box">Photo 3 (Add image)</div>
+        </div>
+      </section>
+
+      <section>
+        <h2>A Little Note</h2>
+        <div class="note">
+          <p>
+            "Here's to every laugh we've shared and all the memories still waiting
+            for us on our little island."
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Made with ❤️ for Keyur &amp; Udita Island
+    </footer>
+  </body>
+</html>
+
