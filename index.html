@@ -1,659 +1,171 @@
 
-<!doctype html>
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Keyur &amp; Udita 3D Island</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body, html { width: 100%; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #9adbf6; }
-    #canvas-container { width: 100%; height: 100%; position: relative; }
-
-    #lobby {
-      position: fixed; inset: 0; z-index: 50;
-      background: linear-gradient(135deg, rgba(255, 214, 214, 0.94), rgba(224, 242, 241, 0.94));
-      backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center; padding: 1rem;
-    }
-    .lobby-card {
-      background: #fff; border-radius: 24px; padding: 2rem; max-width: 400px; width: 100%;
-      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.12);
-    }
-    .lobby-card h1 { font-size: 1.7rem; color: #2b2320; margin-bottom: 0.4rem; }
-    .lobby-card p { color: #6f5e57; font-size: 0.92rem; margin-bottom: 1.2rem; }
-    .role-select { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
-    .role-btn {
-      flex: 1; padding: 0.7rem; border-radius: 14px; border: 2px solid #efe2dc;
-      background: #fff; font-weight: 600; cursor: pointer; transition: 0.15s;
-    }
-    .role-btn.active { border-color: #d96b6b; background: #fce8e8; color: #d96b6b; }
-    input[type="text"] {
-      width: 100%; padding: 0.75rem 1rem; border-radius: 12px; border: 2px solid #efe2dc;
-      font-size: 1rem; text-align: center; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.9rem;
-    }
-    .primary-btn, .secondary-btn {
-      width: 100%; padding: 0.8rem; border-radius: 14px; border: none; font-size: 1rem;
-      font-weight: 600; cursor: pointer; margin-bottom: 0.6rem;
-    }
-    .primary-btn { background: #d96b6b; color: #fff; }
-    .secondary-btn { background: #f3e5e0; color: #2b2320; }
-    .solo-btn {
-      width: 100%; padding: 0.65rem; border-radius: 12px; border: 1px dashed #d96b6b;
-      background: #fff8f8; color: #d96b6b; font-weight: 600; cursor: pointer;
-    }
-    #lobby-status { margin-top: 0.75rem; color: #b54545; font-size: 0.88rem; font-weight: 600; min-height: 1.2em; }
-
-    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; display: none; }
-    .top-bar {
-      position: absolute; top: 12px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
-    }
-    .pill {
-      pointer-events: auto; background: rgba(255,255,255,0.9); backdrop-filter: blur(6px);
-      padding: 0.45rem 0.9rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
-      color: #2b2320; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    }
-    #toast {
-      position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
-      background: rgba(217, 107, 107, 0.95); color: #fff; padding: 0.6rem 1.2rem;
-      border-radius: 999px; font-weight: 600; font-size: 0.95rem;
-      opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap;
-      box-shadow: 0 6px 20px rgba(217, 107, 107, 0.35);
-    }
-    #toast.show { opacity: 1; }
-
-    .actions {
-      position: absolute; bottom: 18px; right: 14px; pointer-events: auto;
-      display: grid; grid-template-columns: repeat(2, auto); gap: 0.5rem;
-    }
-    .act-btn {
-      background: rgba(255,255,255,0.92); border: none; border-radius: 16px;
-      padding: 0.6rem 0.85rem; font-size: 0.85rem; font-weight: 600; color: #2b2320;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.12); cursor: pointer;
-    }
-    .act-btn:active { transform: scale(0.94); }
-
-    .dpad {
-      position: absolute; bottom: 18px; left: 14px; pointer-events: auto;
-      display: grid; grid-template-columns: 44px 44px 44px; grid-template-rows: 44px 44px; gap: 6px;
-    }
-    .dpad button {
-      background: rgba(255,255,255,0.88); border: none; border-radius: 12px;
-      font-size: 1.1rem; font-weight: bold; color: #2b2320; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
-    .dpad .empty { background: transparent; box-shadow: none; pointer-events: none; }
-
-    #polaroid-modal {
-      position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.55);
-      display: none; align-items: center; justify-content: center; padding: 1rem;
-    }
-    .polaroid-card {
-      background: #fff; padding: 14px 14px 22px; border-radius: 6px; max-width: 310px; width: 100%;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.35); text-align: center; transform: rotate(-1.5deg);
-    }
-    .polaroid-img {
-      width: 100%; aspect-ratio: 1/1; background: #fce8e8; border-radius: 4px;
-      display: flex; align-items: center; justify-content: center; font-size: 3rem;
-      overflow: hidden; margin-bottom: 12px;
-    }
-    .polaroid-img img { width: 100%; height: 100%; object-fit: cover; }
-    .polaroid-caption { font-family: "Comic Sans MS", cursive, sans-serif; color: #2b2320; font-size: 1.02rem; margin-bottom: 12px; }
-    .modal-actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-    .close-btn {
-      background: #d96b6b; color: #fff; border: none; padding: 0.45rem 1.1rem;
-      border-radius: 999px; font-weight: 600; cursor: pointer;
-    }
-    .remove-btn {
-      background: #f3e5e0; color: #2b2320; border: 1px solid #d96b6b; padding: 0.45rem 1rem;
-      border-radius: 999px; font-weight: 600; cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Udita ♡ Keyur — Our Little Island</title>
+<style>
+:root{--gold:#f6d58a;--cream:#fff4dc;--ink:#142333}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b2d;font-family:Georgia,serif;color:var(--cream)}
+#scene{position:fixed;inset:0}canvas{display:block}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(3,12,24,.48) 100%)}
+#top{position:fixed;top:18px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 12px #152337}
+#top h1{font-weight:400;letter-spacing:3px;font-size:clamp(19px,4vw,32px);margin:0;color:#fff0c9}
+#top p{font:10px Arial,sans-serif;letter-spacing:4px;margin:7px 0;color:#f6d58a;text-transform:uppercase}
+#hint{position:fixed;top:95px;left:50%;transform:translateX(-50%);font:11px Arial,sans-serif;letter-spacing:1px;color:#fff4dc;background:#071b2d66;padding:8px 13px;border:1px solid #fff3d344;border-radius:30px;white-space:nowrap}
+.panel{background:linear-gradient(145deg,#122c3bdc,#071a2bdc);border:1px solid #f5d38a66;box-shadow:0 10px 40px #0005;backdrop-filter:blur(12px);border-radius:16px}
+#lobby{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#06172877,#061728bb);z-index:5;padding:18px}
+#lobbyCard{width:min(430px,100%);padding:28px;text-align:center}
+#lobby h2{font-weight:400;font-size:29px;margin:0 0 7px;color:#ffe8b2}
+#lobby .sub{font:11px Arial,sans-serif;letter-spacing:2px;color:#e9c987;margin-bottom:24px}
+#lobby label{display:block;text-align:left;font:11px Arial,sans-serif;letter-spacing:1px;color:#f0dba9;margin:13px 0 7px}
+input,select{width:100%;border:1px solid #eacb8a66;border-radius:9px;background:#091d2c;color:white;padding:12px;font:14px Arial,sans-serif;outline:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+button{border:1px solid #f3d18c88;border-radius:10px;padding:12px 14px;background:linear-gradient(135deg,#f4d38f,#bd8b43);color:#172435;font-weight:bold;cursor:pointer;font:12px Arial,sans-serif;letter-spacing:.5px}
+button.secondary{background:#183447;color:#fff0cb}
+button:active{transform:scale(.97)}
+#status{min-height:18px;margin-top:13px;font:11px Arial,sans-serif;color:#f3d38f}
+#hud{position:fixed;left:16px;bottom:16px;padding:12px 14px;font:11px Arial,sans-serif;line-height:1.7;color:#fce8bd}
+#hud strong{font:15px Georgia,serif;color:#fff0c9}
+#controls{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.padrow{display:flex;gap:8px}
+.ctrl{width:46px;height:42px;padding:0;border-radius:12px;background:#102b3dcc;color:#ffe8b2;border:1px solid #f4d28a77;font-size:17px;touch-action:none}
+#social{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:7px}
+#social button{padding:10px 12px;font-size:11px}
+#roomBadge{position:fixed;right:16px;top:17px;font:10px Arial,sans-serif;letter-spacing:1px;color:#ffe5ad;background:#092235aa;padding:8px 11px;border:1px solid #f5d38a44;border-radius:20px}
+#toast{position:fixed;left:50%;top:25%;transform:translate(-50%,-10px);opacity:0;transition:.35s;background:#0b2638e8;border:1px solid #f4d28a88;padding:13px 20px;border-radius:30px;color:#ffe9b9;font:13px Georgia,serif;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#memory{position:fixed;right:16px;top:65px;width:165px;padding:10px;text-align:center;display:none}
+#memory .photo{height:85px;background:linear-gradient(145deg,#f3d9a0,#b67f4d);border-radius:7px;color:#4c3426;display:grid;place-items:center;font-size:27px}
+#memory small{display:block;margin-top:8px;color:#f9e8c4;font:10px Arial,sans-serif}
+@media(max-width:650px){#hint{top:84px;font-size:9px}#hud{bottom:150px;left:10px;font-size:9px}#controls{left:12px;right:auto;bottom:12px}#social{left:auto;right:10px;bottom:12px;transform:none;flex-direction:column}#social button{padding:10px}#memory{width:125px;right:8px;top:60px}#roomBadge{top:auto;bottom:145px;right:10px}}
+</style>
 </head>
 <body>
-
-  <div id="lobby">
-    <div class="lobby-card">
-      <h1>Keyur &amp; Udita Island 🏝️</h1>
-      <p>Fast-load 3D island with instant solo fallback.</p>
-      <div class="role-select">
-        <button class="role-btn active" id="role-udita" onclick="selectRole('Udita')">👧 Udita</button>
-        <button class="role-btn" id="role-keyur" onclick="selectRole('Keyur')">👦 Keyur</button>
-      </div>
-      <input type="text" id="room-input" placeholder="ROOM CODE (e.g. LOVE)" maxlength="8" />
-      <button class="primary-btn" onclick="createRoom()">Create Online Room</button>
-      <button class="secondary-btn" onclick="joinRoom()">Join Partner's Room</button>
-      <button class="solo-btn" onclick="startSolo('Instant Solo Mode')">Play Solo Now (No Wait) →</button>
-      <p id="lobby-status"></p>
-    </div>
-  </div>
-
-  <div id="hud">
-    <div class="top-bar">
-      <div class="pill" id="room-badge">Room: SOLO</div>
-      <div class="pill" id="status-badge">WASD / Arrows / Pad</div>
-      <button class="pill" style="cursor:pointer;border:none;" onclick="restoreDefaultPhotos()">Restore Photos</button>
-      <button class="pill" style="cursor:pointer;border:none;" onclick="backToLobby()">Lobby</button>
-    </div>
-    <div id="toast"></div>
-
-    <div class="dpad">
-      <div class="empty"></div>
-      <button ontouchstart="setMove('up',true)" ontouchend="setMove('up',false)" onmousedown="setMove('up',true)" onmouseup="setMove('up',false)">▲</button>
-      <div class="empty"></div>
-      <button ontouchstart="setMove('left',true)" ontouchend="setMove('left',false)" onmousedown="setMove('left',true)" onmouseup="setMove('left',false)">◀</button>
-      <button ontouchstart="setMove('down',true)" ontouchend="setMove('down',false)" onmousedown="setMove('down',true)" onmouseup="setMove('down',false)">▼</button>
-      <button ontouchstart="setMove('right',true)" ontouchend="setMove('right',false)" onmousedown="setMove('right',true)" onmouseup="setMove('right',false)">▶</button>
-    </div>
-
-    <div class="actions">
-      <button class="act-btn" onclick="doAction('hug')">🤗 Hug</button>
-      <button class="act-btn" onclick="doAction('kiss')">😘 Kiss</button>
-      <button class="act-btn" onclick="doAction('love')">❤️ Love You</button>
-      <button class="act-btn" onclick="doAction('dance')">💃 Dance</button>
-    </div>
-  </div>
-
-  <div id="polaroid-modal" onclick="closePolaroid()">
-    <div class="polaroid-card" onclick="event.stopPropagation()">
-      <div class="polaroid-img" id="p-img">📸</div>
-      <div class="polaroid-caption" id="p-cap">Memory</div>
-      <div class="modal-actions">
-        <button class="remove-btn" id="p-remove" onclick="removeActivePhoto()">Remove Photo</button>
-        <button class="close-btn" onclick="closePolaroid()">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="canvas-container"></div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-
-  <script>
-    // Set showPhoto: false anytime to remove a photo without deleting its URL
-    const DEFAULT_MEMORIES = [
-      { id: "m1", x: -6, z: -4, title: "Our First Memory ✨", caption: "Where our story quietly began.", emoji: "✨", img: "", showPhoto: true },
-      { id: "m2", x: 6, z: -5, title: "Best Drive & Laughs 🚗", caption: "Favorite playlist & endless talks.", emoji: "🗺️", img: "", showPhoto: true },
-      { id: "m3", x: -5, z: 6, title: "Cozy Evening ☕", caption: "Simple moments that feel like magic.", emoji: "☕", img: "", showPhoto: true },
-      { id: "m4", x: 5, z: 5, title: "Always Us ❤️", caption: "More adventures waiting ahead!", emoji: "💖", img: "", showPhoto: true }
-    ];
-
-    const STORAGE_KEY = "ku_island_removed_photos_v1";
-    let removedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
-    const MEMORIES = DEFAULT_MEMORIES.map(m => ({ ...m, showPhoto: m.showPhoto && !removedIds.has(m.id) }));
-
-    let activeMemory = null;
-    let myRole = "Udita";
-    let peer = null, conn = null, peerTimeout = null;
-    let gameStarted = false;
-    let myAction = null, actionTimer = 0;
-    let partnerAction = null, partnerActionTimer = 0;
-
-    const keys = { up: false, down: false, left: false, right: false };
-    window.addEventListener("keydown", e => {
-      if (["ArrowUp","w","W"].includes(e.key)) keys.up = true;
-      if (["ArrowDown","s","S"].includes(e.key)) keys.down = true;
-      if (["ArrowLeft","a","A"].includes(e.key)) keys.left = true;
-      if (["ArrowRight","d","D"].includes(e.key)) keys.right = true;
-    });
-    window.addEventListener("keyup", e => {
-      if (["ArrowUp","w","W"].includes(e.key)) keys.up = false;
-      if (["ArrowDown","s","S"].includes(e.key)) keys.down = false;
-      if (["ArrowLeft","a","A"].includes(e.key)) keys.left = false;
-      if (["ArrowRight","d","D"].includes(e.key)) keys.right = false;
-    });
-    function setMove(dir, val) { keys[dir] = val; }
-
-    function selectRole(role) {
-      myRole = role;
-      document.getElementById("role-udita").classList.toggle("active", role === "Udita");
-      document.getElementById("role-keyur").classList.toggle("active", role === "Keyur");
-    }
-
-    if (typeof THREE === "undefined") {
-      document.getElementById("lobby-status").textContent = "Three.js blocked/failed to load. Check ad-blocker or refresh.";
-    }
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x9adbf6);
-    scene.fog = new THREE.Fog(0x9adbf6, 30, 85);
-
-    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "low-power" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = false;
-    document.getElementById("canvas-container").appendChild(renderer.domElement);
-
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xffeedd, 0.95));
-    const sun = new THREE.DirectionalLight(0xfff5e0, 0.9);
-    sun.position.set(15, 25, 10);
-    scene.add(sun);
-
-    const ocean = new THREE.Mesh(
-      new THREE.CircleGeometry(90, 36),
-      new THREE.MeshStandardMaterial({ color: 0x38a3d1, roughness: 0.3 })
-    );
-    ocean.rotation.x = -Math.PI / 2;
-    ocean.position.y = -0.3;
-    scene.add(ocean);
-
-    const sand = new THREE.Mesh(
-      new THREE.CylinderGeometry(13.5, 15, 1.2, 32),
-      new THREE.MeshStandardMaterial({ color: 0xf6d7a7, roughness: 0.9 })
-    );
-    sand.position.y = -0.5;
-    scene.add(sand);
-
-    const grass = new THREE.Mesh(
-      new THREE.CylinderGeometry(10.8, 11.4, 0.5, 32),
-      new THREE.MeshStandardMaterial({ color: 0x7bc67e, roughness: 0.85 })
-    );
-    grass.position.y = 0.05;
-    scene.add(grass);
-
-    function addPalm(x, z, rot = 0) {
-      const g = new THREE.Group();
-      const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.28, 3.8, 7),
-        new THREE.MeshStandardMaterial({ color: 0x8d5b3c })
-      );
-      trunk.position.y = 1.9;
-      trunk.rotation.z = 0.08;
-      g.add(trunk);
-
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e8b57 });
-      for (let i = 0; i < 6; i++) {
-        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.6, 2.2, 5), leafMat);
-        leaf.position.set(0.15, 3.8, 0);
-        leaf.rotation.z = Math.PI / 2.2;
-        leaf.rotation.y = (i * Math.PI * 2) / 6;
-        g.add(leaf);
-      }
-      g.position.set(x, 0.2, z);
-      g.rotation.y = rot;
-      scene.add(g);
-    }
-    addPalm(-8.5, -1, 0.4);
-    addPalm(8.8, 1, 1.8);
-    addPalm(-2, -9.2, 2.5);
-    addPalm(2, 9.2, 0.9);
-
-    const fireRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.7, 0.16, 8, 12),
-      new THREE.MeshStandardMaterial({ color: 0x777777 })
-    );
-    fireRing.rotation.x = Math.PI / 2;
-    fireRing.position.y = 0.35;
-    scene.add(fireRing);
-
-    const flame = new THREE.Mesh(
-      new THREE.ConeGeometry(0.38, 0.9, 8),
-      new THREE.MeshBasicMaterial({ color: 0xff7b3a })
-    );
-    flame.position.y = 0.75;
-    scene.add(flame);
-
-    function createCharacter(shirtColor, hairColor, isFemale) {
-      const char = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(isFemale ? 0.38 : 0.34, isFemale ? 0.52 : 0.38, 0.95, 10),
-        new THREE.MeshStandardMaterial({ color: shirtColor })
-      );
-      body.position.y = 0.85;
-      char.add(body);
-
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.36, 12, 12),
-        new THREE.MeshStandardMaterial({ color: 0xfad2b8 })
-      );
-      head.position.y = 1.65;
-      char.add(head);
-
-      const hair = new THREE.Mesh(
-        new THREE.SphereGeometry(0.38, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.6),
-        new THREE.MeshStandardMaterial({ color: hairColor })
-      );
-      hair.position.y = 1.7;
-      char.add(hair);
-
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x222222 });
-      const eL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), eyeMat);
-      eL.position.set(-0.12, 1.67, 0.33);
-      const eR = eL.clone(); eR.position.x = 0.12;
-      char.add(eL, eR);
-
-      const legMat = new THREE.MeshStandardMaterial({ color: 0x3b4d61 });
-      const lL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.45, 7), legMat);
-      lL.position.set(-0.15, 0.25, 0);
-      const lR = lL.clone(); lR.position.x = 0.15;
-      char.add(lL, lR);
-
-      char.userData = { lL, lR, body, head };
-      return char;
-    }
-
-    const uditaChar = createCharacter(0xe86b8a, 0x2c1b18, true);
-    const keyurChar = createCharacter(0x3f82c4, 0x1e1614, false);
-    uditaChar.position.set(-1.5, 0.28, 2);
-    keyurChar.position.set(1.5, 0.28, 2);
-    scene.add(uditaChar, keyurChar);
-
-    function getMyChar() { return myRole === "Udita" ? uditaChar : keyurChar; }
-    function getPartnerChar() { return myRole === "Udita" ? keyurChar : uditaChar; }
-
-    const polaroidMeshes = [];
-    const textureLoader = new THREE.TextureLoader();
-    const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2();
-
-    function syncPolaroidVisual(pGroup, m) {
-      const pic = pGroup.userData.pic;
-      const hasPhoto = Boolean(m.showPhoto && m.img);
-      if (hasPhoto) {
-        textureLoader.load(m.img, (tex) => {
-          pic.material.map = tex;
-          pic.material.color.setHex(0xffffff);
-          pic.material.needsUpdate = true;
-        });
-      } else {
-        pic.material.map = null;
-        pic.material.color.setHex(m.showPhoto ? 0xffb3c1 : 0xe9ecef);
-        pic.material.needsUpdate = true;
-      }
-    }
-
-    MEMORIES.forEach((m, idx) => {
-      const pGroup = new THREE.Group();
-      const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(1.4, 1.7, 0.08),
-        new THREE.MeshStandardMaterial({ color: 0xffffff })
-      );
-      const pic = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.2, 1.2),
-        new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0xffb3c1 : 0xa8dadc })
-      );
-      pic.position.set(0, 0.14, 0.045);
-      pGroup.add(frame, pic);
-
-      const post = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.06, 0.06, 1.2, 6),
-        new THREE.MeshStandardMaterial({ color: 0x8d5b3c })
-      );
-      post.position.y = -1.1;
-      pGroup.add(post);
-
-      pGroup.position.set(m.x, 1.9, m.z);
-      pGroup.userData = { memory: m, pic };
-      syncPolaroidVisual(pGroup, m);
-      scene.add(pGroup);
-      polaroidMeshes.push(pGroup);
-    });
-
-    renderer.domElement.addEventListener("click", (e) => {
-      if (!gameStarted) return;
-      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(mouse, camera);
-      const hits = raycaster.intersectObjects(polaroidMeshes, true);
-      if (hits.length > 0) {
-        let obj = hits[0].object;
-        while (obj && !obj.userData.memory) obj = obj.parent;
-        if (obj) openPolaroid(obj.userData.memory);
-      }
-    });
-
-    function renderPolaroidModal(m) {
-      const imgBox = document.getElementById("p-img");
-      const removeBtn = document.getElementById("p-remove");
-      const hasPhoto = Boolean(m.showPhoto && m.img);
-      imgBox.innerHTML = hasPhoto ? `<img src="${m.img}" alt="${m.title}" />` : (m.showPhoto ? m.emoji : "🗑️");
-      document.getElementById("p-cap").textContent = hasPhoto
-        ? `${m.title} — ${m.caption}`
-        : `${m.title} — Photo removed`;
-      removeBtn.style.display = hasPhoto ? "inline-block" : "none";
-    }
-
-    function openPolaroid(m) {
-      activeMemory = m;
-      renderPolaroidModal(m);
-      document.getElementById("polaroid-modal").style.display = "flex";
-    }
-
-    function removeActivePhoto() {
-      if (!activeMemory) return;
-      activeMemory.showPhoto = false;
-      removedIds.add(activeMemory.id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...removedIds]));
-      const mesh = polaroidMeshes.find(p => p.userData.memory.id === activeMemory.id);
-      if (mesh) syncPolaroidVisual(mesh, activeMemory);
-      renderPolaroidModal(activeMemory);
-      showToast("Photo removed");
-    }
-
-    function restoreDefaultPhotos() {
-      removedIds.clear();
-      localStorage.removeItem(STORAGE_KEY);
-      MEMORIES.forEach((m, i) => {
-        m.showPhoto = DEFAULT_MEMORIES[i].showPhoto;
-        if (polaroidMeshes[i]) syncPolaroidVisual(polaroidMeshes[i], m);
-      });
-      if (activeMemory) renderPolaroidModal(activeMemory);
-      showToast("Photos restored");
-    }
-
-    function closePolaroid() {
-      activeMemory = null;
-      document.getElementById("polaroid-modal").style.display = "none";
-    }
-
-    const hearts = [];
-    function spawnHeart(x, y, z) {
-      const h = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.22, 0),
-        new THREE.MeshBasicMaterial({ color: 0xff4d6d })
-      );
-      h.position.set(x + (Math.random() - 0.5), y, z + (Math.random() - 0.5));
-      h.userData = { life: 1.5 };
-      scene.add(h);
-      hearts.push(h);
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
-    }
-
-    function triggerActionVisual(type, senderName, targetChar) {
-      const labels = {
-        hug: `🤗 ${senderName} sent a warm hug!`,
-        kiss: `😘 ${senderName} sent a kiss!`,
-        love: `❤️ ${senderName}: I Love You!`,
-        dance: `💃 ${senderName} is dancing!`
-      };
-      showToast(labels[type] || "");
-      for (let i = 0; i < 6; i++) spawnHeart(targetChar.position.x, targetChar.position.y + 2, targetChar.position.z);
-    }
-
-    function doAction(type) {
-      myAction = type;
-      actionTimer = type === "dance" ? 3.5 : 2.0;
-      triggerActionVisual(type, myRole, getMyChar());
-      if (conn && conn.open) conn.send({ type: "action", action: type, sender: myRole });
-    }
-
-    function startGameUI(roomLabel, statusText) {
-      clearTimeout(peerTimeout);
-      document.getElementById("lobby").style.display = "none";
-      document.getElementById("hud").style.display = "block";
-      document.getElementById("room-badge").textContent = `Room: ${roomLabel}`;
-      document.getElementById("status-badge").textContent = statusText;
-      gameStarted = true;
-    }
-
-    function backToLobby() {
-      clearTimeout(peerTimeout);
-      if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
-      conn = null;
-      gameStarted = false;
-      document.getElementById("hud").style.display = "none";
-      document.getElementById("lobby").style.display = "flex";
-    }
-
-    function startSolo(reason = "Solo Mode") {
-      backToLobby();
-      startGameUI("SOLO", reason);
-    }
-
-    function setupConn(c) {
-      conn = c;
-      conn.on("open", () => {
-        clearTimeout(peerTimeout);
-        document.getElementById("status-badge").textContent = "Partner Connected 💚";
-        showToast("Partner joined the island! 🏝️");
-      });
-      conn.on("data", (data) => {
-        if (data.type === "move") {
-          const p = getPartnerChar();
-          p.position.set(data.x, 0.28, data.z);
-          p.rotation.y = data.ry;
-        } else if (data.type === "action") {
-          partnerAction = data.action;
-          partnerActionTimer = data.action === "dance" ? 3.5 : 2.0;
-          triggerActionVisual(data.action, data.sender, getPartnerChar());
-        }
-      });
-    }
-
-    function initPeerWithFallback(code, isHost) {
-      if (typeof Peer === "undefined") {
-        startSolo("PeerJS unavailable — Solo active");
-        return;
-      }
-      const statusEl = document.getElementById("lobby-status");
-      statusEl.textContent = isHost ? "Creating room (3.5s max wait)..." : "Joining room (3.5s max wait)...";
-
-      if (peer) { try { peer.destroy(); } catch (_) {} }
-      peer = isHost ? new Peer(`ku-island-${code}`) : new Peer();
-
-      peerTimeout = setTimeout(() => {
-        if (!conn || !conn.open) {
-          startSolo("Online slow — Solo fallback");
-          showToast("Peer server slow; playing Solo fallback");
-        }
-      }, 3500);
-
-      peer.on("open", () => {
-        if (isHost) {
-          startGameUI(code, `Waiting for partner (${code})`);
-          peer.on("connection", setupConn);
-        } else {
-          const c = peer.connect(`ku-island-${code}`, { reliable: true });
-          setupConn(c);
-          startGameUI(code, "Connecting...");
-        }
-      });
-
-      peer.on("error", () => {
-        startSolo("Room unavailable — Solo active");
-        showToast("Could not connect; Solo active");
-      });
-    }
-
-    function createRoom() {
-      const code = (document.getElementById("room-input").value.trim() || "LOVE").toUpperCase();
-      initPeerWithFallback(code, true);
-    }
-
-    function joinRoom() {
-      const code = (document.getElementById("room-input").value.trim() || "LOVE").toUpperCase();
-      initPeerWithFallback(code, false);
-    }
-
-    const clock = new THREE.Clock();
-    let syncTimer = 0;
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
-
-      flame.scale.set(1 + Math.sin(t * 10) * 0.12, 1 + Math.cos(t * 12) * 0.18, 1);
-
-      polaroidMeshes.forEach((p, i) => {
-        p.position.y = 1.9 + Math.sin(t * 1.8 + i) * 0.1;
-        p.lookAt(camera.position.x, p.position.y, camera.position.z);
-      });
-
-      const me = getMyChar();
-      if (gameStarted) {
-        let vx = 0, vz = 0;
-        if (keys.up) vz -= 1;
-        if (keys.down) vz += 1;
-        if (keys.left) vx -= 1;
-        if (keys.right) vx += 1;
-
-        if (vx !== 0 || vz !== 0) {
-          const len = Math.hypot(vx, vz);
-          vx /= len; vz /= len;
-          me.position.x += vx * 5.2 * dt;
-          me.position.z += vz * 5.2 * dt;
-          const dist = Math.hypot(me.position.x, me.position.z);
-          if (dist > 9.8) { me.position.x *= 9.8 / dist; me.position.z *= 9.8 / dist; }
-          me.rotation.y = Math.atan2(vx, vz);
-          me.userData.lL.rotation.x = Math.sin(t * 12) * 0.5;
-          me.userData.lR.rotation.x = -Math.sin(t * 12) * 0.5;
-        } else {
-          me.userData.lL.rotation.x *= 0.85;
-          me.userData.lR.rotation.x *= 0.85;
-        }
-
-        if (actionTimer > 0) {
-          actionTimer -= dt;
-          if (myAction === "dance") { me.position.y = 0.28 + Math.abs(Math.sin(t * 10)) * 0.45; me.rotation.y += dt * 5; }
-          else if (myAction === "hug" || myAction === "kiss") { me.position.y = 0.28 + Math.sin(t * 8) * 0.15; }
-        } else {
-          me.position.y = 0.28;
-        }
-
-        if (partnerActionTimer > 0) {
-          partnerActionTimer -= dt;
-          const p = getPartnerChar();
-          if (partnerAction === "dance") { p.position.y = 0.28 + Math.abs(Math.sin(t * 10)) * 0.45; p.rotation.y += dt * 5; }
-        }
-
-        syncTimer += dt;
-        if (conn && conn.open && syncTimer > 0.05) {
-          syncTimer = 0;
-          conn.send({ type: "move", x: me.position.x, z: me.position.z, ry: me.rotation.y });
-        }
-      }
-
-      const camTarget = new THREE.Vector3(me.position.x, me.position.y + 6.5, me.position.z + 10.5);
-      camera.position.lerp(camTarget, 0.08);
-      camera.lookAt(me.position.x, me.position.y + 1.1, me.position.z);
-
-      for (let i = hearts.length - 1; i >= 0; i--) {
-        const h = hearts[i];
-        h.position.y += dt * 1.8;
-        h.rotation.y += dt * 3;
-        h.userData.life -= dt;
-        if (h.userData.life <= 0) { scene.remove(h); hearts.splice(i, 1); }
-      }
-
-      renderer.render(scene, camera);
-    }
-    animate();
-
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-  </script>
+<div id="scene"></div><div id="vignette"></div>
+<div id="top"><h1>Udita <span style="color:#f4c66e">♡</span> Keyur</h1><p>OUR LITTLE ISLAND</p></div>
+<div id="hint">WASD / ARROWS TO WALK · EXPLORE TOGETHER</div>
+<div id="roomBadge">PRIVATE ISLAND · <span id="roomLabel">SOLO</span></div>
+<div id="lobby"><div id="lobbyCard" class="panel">
+<h2>Our Little Island</h2><div class="sub">A LITTLE WORLD, JUST FOR TWO</div>
+<label>YOUR CHARACTER</label><select id="role"><option value="Udita">Udita ♡</option><option value="Keyur">Keyur ♡</option></select>
+<label>PRIVATE ROOM CODE</label><input id="room" maxlength="18" placeholder="e.g. our-little-world">
+<div class="actions"><button id="solo">EXPLORE SOLO</button><button class="secondary" id="create">CREATE ROOM</button><button class="secondary" id="join" style="grid-column:1/-1">JOIN PARTNER'S ROOM</button></div>
+<div id="status">Choose a character and step into your island.</div>
+</div></div>
+<div id="hud" class="panel"><strong>Island journal</strong><br>Find the heart garden, take the boat,<br>and make a little memory together.</div>
+<div id="controls">
+ <button class="ctrl" data-move="up">▲</button>
+ <div class="padrow"><button class="ctrl" data-move="left">◀</button><button class="ctrl" data-move="down">▼</button><button class="ctrl" data-move="right">▶</button></div>
+</div>
+<div id="social"><button id="hug">♡ HUG</button><button id="dance">✧ DANCE</button><button id="kiss">✦ KISS</button><button id="memoryBtn">📸 MEMORY</button></div>
+<div id="memory" class="panel"><div class="photo">♡</div><small>U + K · A LITTLE MEMORY</small></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(()=>{
+const status=document.getElementById('status'), lobby=document.getElementById('lobby');
+if(!window.THREE){status.textContent='3D library could not load. Please check internet and refresh.';return;}
+let scene,camera,renderer,clock,players={},myPlayer,peer,conn,host=false,roomCode='',role='Udita',keys={},move={x:0,z:0},joy=null,boatMode=false,dancing=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8ca);scene.fog=new THREE.FogExp2(0x91b8ca,.012);
+camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,300);
+renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+document.getElementById('scene').appendChild(renderer.domElement);
+clock=new THREE.Clock();
+scene.add(new THREE.HemisphereLight(0xc5e7ff,0x425b48,1.45));
+const sun=new THREE.DirectionalLight(0xffdfae,2.1);sun.position.set(-25,38,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-40;sun.shadow.camera.right=40;sun.shadow.camera.top=40;sun.shadow.camera.bottom=-40;scene.add(sun);
+const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const sand=mat(0xe9c98d),grass=mat(0x56875c),deep=mat(0x176b83,.35),leaf=mat(0x2f7659),wood=mat(0x76513a),cream=mat(0xf0e5d0),scarf=mat(0x273747),skin=mat(0xc98968),gold=mat(0xe6bd70,.3,.55),pink=mat(0xd97991),white=mat(0xfff3dd);
+function mesh(geo,material,x,y,z,parent=scene){let m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+const water=mesh(new THREE.PlaneGeometry(400,400),deep,0,-1.4,0);water.rotation.x=-Math.PI/2;
+const island=mesh(new THREE.CylinderGeometry(19,22,3.5,80),sand,0,-.15,0);island.scale.z=.88;
+const topGrass=mesh(new THREE.CylinderGeometry(18.6,19.3,1.1,80),grass,0,1.45,0);topGrass.scale.z=.88;
+const beach=mesh(new THREE.TorusGeometry(18.4,.45,8,100),mat(0xf7dca8),0,.95,0);beach.rotation.x=Math.PI/2;beach.scale.set(1,.88,1);
+function palm(x,z,s=1,rot=0){let g=new THREE.Group();g.position.set(x,1.9,z);g.rotation.y=rot;g.scale.setScalar(s);scene.add(g);
+let trunk=mesh(new THREE.CylinderGeometry(.22,.38,5,9),wood,0,2.5,0,g);trunk.rotation.z=-.12;
+for(let i=0;i<7;i++){let a=i*Math.PI*2/7;let f=mesh(new THREE.ConeGeometry(.52,4.2,7),leaf,Math.cos(a)*1.45,5.15+Math.sin(i*2)*.18,Math.sin(a)*1.45,g);f.rotation.z=-Math.cos(a)*.9;f.rotation.x=Math.sin(a)*.9;}
+}
+[[-12,-9,1.1],[12,-10,1],[-14,7,.9],[14,8,1.05],[-5,14,.8],[6,14,.85]].forEach(p=>palm(...p));
+function heartShape(){let s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(-2,2,-4,0,-2,-2);s.bezierCurveTo(-1,-3,0,-2,0,-1);s.bezierCurveTo(1,-2,2,-3,3,-2);s.bezierCurveTo(5,0,2,2,0,0);return s;}
+const garden=new THREE.Group();garden.position.set(0,1.05,-8);scene.add(garden);
+for(let i=0;i<12;i++){let a=i*Math.PI/6;let f=mesh(new THREE.SphereGeometry(.34,12,10),i%2?pink:white,Math.cos(a)*4,.25,Math.sin(a)*3.2,garden);f.scale.y=.55;}
+let arch=mesh(new THREE.TorusGeometry(2.6,.13,12,60,Math.PI),gold,0,2.7,0,garden);arch.rotation.z=Math.PI;
+let heart=mesh(new THREE.ShapeGeometry(heartShape()),pink,0,3.35,0,garden);heart.scale.set(.48,.48,.48);heart.rotation.x=0;
+function gazebo(){let g=new THREE.Group();g.position.set(8,1.05,3);scene.add(g);
+for(let i=0;i<4;i++){let a=i*Math.PI/2;mesh(new THREE.CylinderGeometry(.1,.13,3,8),gold,Math.cos(a)*2,1.5,Math.sin(a)*2,g);}
+let roof=mesh(new THREE.ConeGeometry(3.2,1.5,4),mat(0x9b5f55),0,3.5,0,g);roof.rotation.y=Math.PI/4;
+let floor=mesh(new THREE.CylinderGeometry(2.3,2.3,.2,32),wood,0,.1,0,g);
+}gazebo();
+function boat(){let g=new THREE.Group();g.position.set(-9,.8,10);g.rotation.y=-.6;scene.add(g);
+let hull=mesh(new THREE.CapsuleGeometry(.8,3,4,8),wood,0,0,0,g);hull.rotation.z=Math.PI/2;hull.scale.set(.75,.7,1.5);
+let mast=mesh(new THREE.CylinderGeometry(.07,.1,3.8,8),gold,0,2,0,g);
+let sail=mesh(new THREE.PlaneGeometry(2.1,2.7),cream,.9,2.1,0,g);sail.rotation.y=-.2;
+let flag=mesh(new THREE.ConeGeometry(.18,.65,3),pink,.15,4.15,0,g);flag.rotation.z=-Math.PI/2;
+return g;}const boatObj=boat();
+function flower(x,z,c){let g=new THREE.Group();g.position.set(x,1.6,z);scene.add(g);for(let i=0;i<5;i++){let a=i*Math.PI*2/5;let p=mesh(new THREE.SphereGeometry(.22,10,8),mat(c),Math.cos(a)*.25,.15,Math.sin(a)*.25,g);p.scale.set(1,.6,1);}mesh(new THREE.SphereGeometry(.12,10,8),gold,0,.2,0,g);}
+for(let i=0;i<24;i++){let a=i*2.4,r=9+Math.random()*6;flower(Math.cos(a)*r,Math.sin(a)*r,i%2?0xe9a3ad:0xf1d27c);}
+function makeCharacter(name){
+let g=new THREE.Group();scene.add(g);
+let isGirl=name==='Udita';let body=mesh(new THREE.CapsuleGeometry(.48,.9,5,10),isGirl?cream:cream,0,1.15,0,g);
+let head=mesh(new THREE.SphereGeometry(.43,24,18),skin,0,2.25,0,g);head.scale.y=1.12;
+let hair=mesh(new THREE.SphereGeometry(.46,20,14),mat(isGirl?0x33251f:0x30251f),0,2.52,-.06,g);hair.scale.set(1.03,.72,1.02);
+if(isGirl){let bun=mesh(new THREE.SphereGeometry(.25,16,12),mat(0x33251f),-.28,2.85,-.12,g);let lock=mesh(new THREE.SphereGeometry(.19,14,10),mat(0x33251f),.36,2.55,.18,g);lock.scale.set(.6,1.8,.65);}
+else{for(let i=0;i<5;i++){let tuft=mesh(new THREE.SphereGeometry(.17,12,10),mat(0x30251f),-.28+i*.14,2.82,-.05,g);tuft.scale.y=.6;}}
+let neck=mesh(new THREE.CylinderGeometry(.14,.15,.25,12),skin,0,1.75,0,g);
+let scarfMesh=mesh(new THREE.TorusGeometry(.39,.12,8,24),scarf,0,1.78,0,g);scarfMesh.rotation.x=Math.PI/2;
+let tail=mesh(new THREE.BoxGeometry(.18,.65,.13),scarf,.22,1.35,.39,g);tail.rotation.z=-.18;
+for(let side of [-1,1]){let arm=mesh(new THREE.CapsuleGeometry(.13,.55,4,8),cream,side*.57,1.25,0,g);arm.rotation.z=side*.22;let leg=mesh(new THREE.CapsuleGeometry(.16,.48,4,8),mat(0x344454),side*.22,.35,0,g);leg.name='leg'+side;}
+let eyeMat=mat(0x28201d);for(let side of [-1,1])mesh(new THREE.SphereGeometry(.045,8,8),eyeMat,side*.15,2.3,.38,g);
+let blush=mat(0xe9a092);for(let side of [-1,1])mesh(new THREE.SphereGeometry(.065,8,8),blush,side*.27,2.12,.32,g);
+g.userData={name,body,legs:g.children.filter(c=>c.name&&c.name.startsWith('leg')),target:new THREE.Vector3(),remote:false};
+return g;
+}
+function addNameTag(g,name){let c=document.createElement('canvas');c.width=256;c.height=64;let ctx=c.getContext('2d');ctx.fillStyle='#fff0d7';ctx.font='30px Georgia';ctx.textAlign='center';ctx.fillText(name,128,42);let t=new THREE.CanvasTexture(c);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.position.set(0,3.35,0);s.scale.set(2.6,.65,1);g.add(s);}
+function createLocal(){myPlayer=makeCharacter(role);myPlayer.position.set(role==='Udita'?-1.3:1.3,1.8,2);addNameTag(myPlayer,role);players.local=myPlayer;let other=makeCharacter(role==='Udita'?'Keyur':'Udita');other.position.set(role==='Udita'?1.3:-1.3,1.8,2);other.userData.remote=true;addNameTag(other,other.userData.name);players.companion=other;}
+function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300);}
+function start(){lobby.style.display='none';createLocal();camera.position.set(0,10,15);}
+document.getElementById('solo').onclick=()=>{role=document.getElementById('role').value;document.getElementById('roomLabel').textContent='SOLO';start();toast('Welcome to your little world ♡');};
+function getPeer(){return new Promise((resolve,reject)=>{if(!window.Peer){reject(Error('Peer connection library did not load'));return;}peer=new Peer();peer.on('open',resolve);peer.on('error',reject);});}
+document.getElementById('create').onclick=async()=>{role=document.getElementById('role').value;roomCode=(document.getElementById('room').value.trim()||'our-island').toLowerCase().replace(/[^a-z0-9-]/g,'-');status.textContent='Creating your private room…';try{await getPeer();host=true;peer.destroy();peer=new Peer('uk-island-'+roomCode);peer.on('open',()=>{document.getElementById('roomLabel').textContent=roomCode;status.textContent='Room ready! Share this code: '+roomCode;start();});peer.on('connection',c=>{conn=c;wireConnection(c);});peer.on('error',e=>{status.textContent='Room error: '+e.type+'. Try another room code.';});}catch(e){status.textContent='Could not create room: '+e.message;}};
+document.getElementById('join').onclick=async()=>{role=document.getElementById('role').value;roomCode=(document.getElementById('room').value.trim()||'our-island').toLowerCase().replace(/[^a-z0-9-]/g,'-');status.textContent='Connecting to partner…';try{await getPeer();conn=peer.connect('uk-island-'+roomCode,{reliable:true});conn.on('open',()=>{wireConnection(conn);document.getElementById('roomLabel').textContent=roomCode;start();toast('You found your partner ♡');});conn.on('error',e=>status.textContent='Connection error: '+e.message);}catch(e){status.textContent='Could not connect: '+e.message;}};
+function wireConnection(c){c.on('data',d=>{if(d.type==='move'&&players.companion){players.companion.userData.target.set(d.x,1.8,d.z);players.companion.rotation.y=d.r;}});c.on('open',()=>toast('Partner connected ♡'));}
+function sendMove(){if(conn&&conn.open&&myPlayer)conn.send({type:'move',x:myPlayer.position.x,z:myPlayer.position.z,r:myPlayer.rotation.y});}
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();joy=k;});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(joy===k)joy=null;}));});
+function act(msg,anim){toast(msg);if(myPlayer){myPlayer.userData.action=anim;setTimeout(()=>{if(myPlayer)myPlayer.userData.action=null;},1800);}}
+document.getElementById('hug').onclick=()=>act('A warm hug, just for you two 🫂','hug');
+document.getElementById('kiss').onclick=()=>act('A little kiss under the island sky ✨','kiss');
+document.getElementById('dance').onclick=()=>act('Two hearts, one little dance ♡','dance');
+document.getElementById('memoryBtn').onclick=()=>{document.getElementById('memory').style.display='block';act('Memory saved in this visit 📸','memory');};
+function updatePlayer(p,dt){if(!p||p.userData.remote)return;let x=0,z=0;
+if(keys.w||keys.arrowup||joy==='up')z-=1;if(keys.s||keys.arrowdown||joy==='down')z+=1;if(keys.a||keys.arrowleft||joy==='left')x-=1;if(keys.d||keys.arrowright||joy==='right')x+=1;
+let len=Math.hypot(x,z);if(len){x/=len;z/=len;p.position.x+=x*5*dt;p.position.z+=z*5*dt;p.rotation.y=Math.atan2(x,z);p.userData.walk=true;}else p.userData.walk=false;
+let radius=Math.hypot(p.position.x,p.position.z);if(radius>16){p.position.x*=16/radius;p.position.z*=16/radius;}
+p.position.y=1.8+Math.sin(clock.elapsedTime*7)*.035*(len?1:0);
+p.userData.legs.forEach((l,i)=>{l.rotation.x=len?Math.sin(clock.elapsedTime*10+i*Math.PI)*.55:0;});
+if(p.userData.action==='dance'){p.rotation.y+=dt*5;p.position.y=1.8+Math.abs(Math.sin(clock.elapsedTime*9))*.35;}
+if(p.userData.action==='hug'||p.userData.action==='kiss'){p.rotation.y+=0;}
+}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+if(myPlayer){updatePlayer(myPlayer,dt);if(Math.floor(t*8)!==Math.floor((t-dt)*8))sendMove();}
+if(players.companion){let c=players.companion;if(c.userData.remote){c.position.lerp(c.userData.target,.15);}else{c.position.x=(role==='Udita'?1.3:-1.3)+Math.sin(t*.55)*.7;c.position.z=2+Math.cos(t*.5)*.45;c.position.y=1.8+Math.sin(t*2)*.035;}if(myPlayer&&!c.userData.remote){c.rotation.y=Math.atan2(myPlayer.position.x-c.position.x,myPlayer.position.z-c.position.z);}}
+boatObj.position.y=.8+Math.sin(t*1.3)*.09;boatObj.rotation.z=Math.sin(t*.8)*.025;
+water.material.color.setHSL(.53,.58,.27+.025*Math.sin(t*.4));
+camera.position.x+=( (myPlayer?myPlayer.position.x:0)-camera.position.x)*.035;
+camera.position.z+=( (myPlayer?myPlayer.position.z:0)+14-camera.position.z)*.035;
+camera.position.y+=(11-camera.position.y)*.025;camera.lookAt(myPlayer?myPlayer.position.x:0,1,(myPlayer?myPlayer.position.z:0)-1);
+renderer.render(scene,camera);}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script>
 </body>
-</html>
+</html>'''
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created {path} ({len(html):,} characters)")
