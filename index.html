@@ -1,171 +1,380 @@
-
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Udita ♡ Keyur — Our Little Island</title>
-<style>
-:root{--gold:#f6d58a;--cream:#fff4dc;--ink:#142333}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b2d;font-family:Georgia,serif;color:var(--cream)}
-#scene{position:fixed;inset:0}canvas{display:block}
-#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(3,12,24,.48) 100%)}
-#top{position:fixed;top:18px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 12px #152337}
-#top h1{font-weight:400;letter-spacing:3px;font-size:clamp(19px,4vw,32px);margin:0;color:#fff0c9}
-#top p{font:10px Arial,sans-serif;letter-spacing:4px;margin:7px 0;color:#f6d58a;text-transform:uppercase}
-#hint{position:fixed;top:95px;left:50%;transform:translateX(-50%);font:11px Arial,sans-serif;letter-spacing:1px;color:#fff4dc;background:#071b2d66;padding:8px 13px;border:1px solid #fff3d344;border-radius:30px;white-space:nowrap}
-.panel{background:linear-gradient(145deg,#122c3bdc,#071a2bdc);border:1px solid #f5d38a66;box-shadow:0 10px 40px #0005;backdrop-filter:blur(12px);border-radius:16px}
-#lobby{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#06172877,#061728bb);z-index:5;padding:18px}
-#lobbyCard{width:min(430px,100%);padding:28px;text-align:center}
-#lobby h2{font-weight:400;font-size:29px;margin:0 0 7px;color:#ffe8b2}
-#lobby .sub{font:11px Arial,sans-serif;letter-spacing:2px;color:#e9c987;margin-bottom:24px}
-#lobby label{display:block;text-align:left;font:11px Arial,sans-serif;letter-spacing:1px;color:#f0dba9;margin:13px 0 7px}
-input,select{width:100%;border:1px solid #eacb8a66;border-radius:9px;background:#091d2c;color:white;padding:12px;font:14px Arial,sans-serif;outline:none}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
-button{border:1px solid #f3d18c88;border-radius:10px;padding:12px 14px;background:linear-gradient(135deg,#f4d38f,#bd8b43);color:#172435;font-weight:bold;cursor:pointer;font:12px Arial,sans-serif;letter-spacing:.5px}
-button.secondary{background:#183447;color:#fff0cb}
-button:active{transform:scale(.97)}
-#status{min-height:18px;margin-top:13px;font:11px Arial,sans-serif;color:#f3d38f}
-#hud{position:fixed;left:16px;bottom:16px;padding:12px 14px;font:11px Arial,sans-serif;line-height:1.7;color:#fce8bd}
-#hud strong{font:15px Georgia,serif;color:#fff0c9}
-#controls{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;align-items:center}
-.padrow{display:flex;gap:8px}
-.ctrl{width:46px;height:42px;padding:0;border-radius:12px;background:#102b3dcc;color:#ffe8b2;border:1px solid #f4d28a77;font-size:17px;touch-action:none}
-#social{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:7px}
-#social button{padding:10px 12px;font-size:11px}
-#roomBadge{position:fixed;right:16px;top:17px;font:10px Arial,sans-serif;letter-spacing:1px;color:#ffe5ad;background:#092235aa;padding:8px 11px;border:1px solid #f5d38a44;border-radius:20px}
-#toast{position:fixed;left:50%;top:25%;transform:translate(-50%,-10px);opacity:0;transition:.35s;background:#0b2638e8;border:1px solid #f4d28a88;padding:13px 20px;border-radius:30px;color:#ffe9b9;font:13px Georgia,serif;pointer-events:none}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#memory{position:fixed;right:16px;top:65px;width:165px;padding:10px;text-align:center;display:none}
-#memory .photo{height:85px;background:linear-gradient(145deg,#f3d9a0,#b67f4d);border-radius:7px;color:#4c3426;display:grid;place-items:center;font-size:27px}
-#memory small{display:block;margin-top:8px;color:#f9e8c4;font:10px Arial,sans-serif}
-@media(max-width:650px){#hint{top:84px;font-size:9px}#hud{bottom:150px;left:10px;font-size:9px}#controls{left:12px;right:auto;bottom:12px}#social{left:auto;right:10px;bottom:12px;transform:none;flex-direction:column}#social button{padding:10px}#memory{width:125px;right:8px;top:60px}#roomBadge{top:auto;bottom:145px;right:10px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Our Little Island ✨</title>
+  <style>
+    :root { --night:#10152c; --pink:#ff91c8; --gold:#ffe6a6; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(#10152c, #22264a 55%, #122d48);
+      color: #fff;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    header { text-align: center; padding: 22px 12px 8px; }
+    h1 {
+      font-family: Georgia, serif;
+      font-weight: 500;
+      letter-spacing: 1px;
+      margin: 0;
+      font-size: clamp(28px, 6vw, 48px);
+      color: #ffe6c9;
+      text-shadow: 0 0 20px #ff8bc8;
+    }
+    header p { margin: 7px 0; color: #e6d9f5; }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+    }
+    .controls button, .controls label {
+      border: 1px solid #ffffff55;
+      background: #ffffff18;
+      color: #fff;
+      border-radius: 22px;
+      padding: 9px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    button:hover, .controls label:hover { background: #ffffff30; }
+    .scene {
+      position: relative;
+      height: min(68vh, 570px);
+      min-height: 410px;
+      margin: 8px auto 0;
+      max-width: 950px;
+      overflow: hidden;
+      border-radius: 20px;
+    }
+    .moon {
+      position: absolute;
+      right: 13%;
+      top: 7%;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #fff0ce;
+      box-shadow: 0 0 35px #ffe8b5aa;
+    }
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#ffd9ef 1px, transparent 1.5px);
+      background-size: 77px 83px, 113px 121px;
+      background-position: 10px 12px, 40px 20px;
+      opacity: .65;
+    }
+    .water {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 45%;
+      background: repeating-linear-gradient(175deg, #173e62 0 12px, #1d5274 13px 15px, #153a5d 16px 28px);
+      opacity: .95;
+    }
+    .island {
+      position: absolute;
+      left: 50%;
+      bottom: 12%;
+      transform: translateX(-50%);
+      width: min(82%, 690px);
+      height: 43%;
+      background: linear-gradient(155deg, #b8d88b, #4f9c72 55%, #286d68);
+      border-radius: 50%;
+      box-shadow: 0 24px 0 #805e55, 0 33px 22px #0008;
+      clip-path: ellipse(50% 50% at 50% 50%);
+    }
+    .path {
+      position: absolute;
+      left: 50%;
+      bottom: 17%;
+      transform: translateX(-50%) rotate(-7deg);
+      width: 25%;
+      height: 21%;
+      background: #e5c99b;
+      border-radius: 50%;
+      filter: drop-shadow(0 3px 2px #886b55);
+    }
+    .tree { position: absolute; bottom: 38%; font-size: clamp(38px, 7vw, 65px); filter: drop-shadow(0 7px 4px #173b30); }
+    .t1 { left: 17%; }
+    .t2 { left: 29%; bottom: 48%; }
+    .t3 { right: 18%; bottom: 43%; }
+    .t4 { right: 30%; font-size: 48px; }
+    .heart {
+      position: absolute;
+      left: 50%;
+      bottom: 42%;
+      transform: translateX(-50%);
+      font-size: clamp(65px, 11vw, 105px);
+      filter: drop-shadow(0 0 22px #ff5eae);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 50% { transform: translateX(-50%) scale(1.12); } }
+    .player {
+      position: absolute;
+      bottom: 23%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      z-index: 4;
+      font-size: 12px;
+      transition: left .16s, bottom .16s;
+      filter: drop-shadow(0 5px 3px #173b30);
+    }
+    .avatar { font-size: 48px; line-height: 1.1; }
+    .player small {
+      font-size: 11px;
+      background: #14213acc;
+      padding: 2px 8px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+    .boat { position: absolute; right: 7%; bottom: 11%; font-size: 58px; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-9px) rotate(2deg); } }
+    .panel {
+      background: #ffffff12;
+      border: 1px solid #ffffff2c;
+      border-radius: 18px;
+      padding: 15px;
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+    .panel h2 { font-family: Georgia, serif; font-weight: 500; color: #ffe6c9; margin: 2px 0 8px; }
+    .panel p { margin: 6px; color: #eee1f4; }
+    input[type=text] {
+      padding: 9px;
+      border-radius: 12px;
+      border: 1px solid #ffffff55;
+      background: #111a35;
+      color: #fff;
+      margin: 4px;
+    }
+    #memory { display: none; margin: 12px auto; max-width: 280px; border-radius: 12px; }
+    #memory img { width: 100%; border-radius: 12px; }
+    #message { color: #ffe6c9; min-height: 24px; margin-top: 8px; }
+    .floatemoji {
+      position: absolute;
+      font-size: 28px;
+      pointer-events: none;
+      animation: rise 2.4s linear forwards;
+      z-index: 8;
+    }
+    @keyframes rise { to { transform: translateY(-250px) rotate(25deg); opacity: 0; } }
+    .cards { display: flex; justify-content: center; gap: 24px; font-size: 46px; padding: 10px 0; }
+    footer { text-align: center; color: #b8b5d0; font-size: 12px; padding: 0 12px 24px; }
+    @media(max-width:520px) {
+      .scene { height: 470px; }
+      .island { width: 94%; height: 38%; }
+      .path { width: 32%; }
+      .player { bottom: 22%; }
+      .tree { bottom: 34%; }
+      .heart { bottom: 40%; }
+    }
+  </style>
 </head>
 <body>
-<div id="scene"></div><div id="vignette"></div>
-<div id="top"><h1>Udita <span style="color:#f4c66e">♡</span> Keyur</h1><p>OUR LITTLE ISLAND</p></div>
-<div id="hint">WASD / ARROWS TO WALK · EXPLORE TOGETHER</div>
-<div id="roomBadge">PRIVATE ISLAND · <span id="roomLabel">SOLO</span></div>
-<div id="lobby"><div id="lobbyCard" class="panel">
-<h2>Our Little Island</h2><div class="sub">A LITTLE WORLD, JUST FOR TWO</div>
-<label>YOUR CHARACTER</label><select id="role"><option value="Udita">Udita ♡</option><option value="Keyur">Keyur ♡</option></select>
-<label>PRIVATE ROOM CODE</label><input id="room" maxlength="18" placeholder="e.g. our-little-world">
-<div class="actions"><button id="solo">EXPLORE SOLO</button><button class="secondary" id="create">CREATE ROOM</button><button class="secondary" id="join" style="grid-column:1/-1">JOIN PARTNER'S ROOM</button></div>
-<div id="status">Choose a character and step into your island.</div>
-</div></div>
-<div id="hud" class="panel"><strong>Island journal</strong><br>Find the heart garden, take the boat,<br>and make a little memory together.</div>
-<div id="controls">
- <button class="ctrl" data-move="up">▲</button>
- <div class="padrow"><button class="ctrl" data-move="left">◀</button><button class="ctrl" data-move="down">▼</button><button class="ctrl" data-move="right">▶</button></div>
-</div>
-<div id="social"><button id="hug">♡ HUG</button><button id="dance">✧ DANCE</button><button id="kiss">✦ KISS</button><button id="memoryBtn">📸 MEMORY</button></div>
-<div id="memory" class="panel"><div class="photo">♡</div><small>U + K · A LITTLE MEMORY</small></div>
-<div id="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script>
-(()=>{
-const status=document.getElementById('status'), lobby=document.getElementById('lobby');
-if(!window.THREE){status.textContent='3D library could not load. Please check internet and refresh.';return;}
-let scene,camera,renderer,clock,players={},myPlayer,peer,conn,host=false,roomCode='',role='Udita',keys={},move={x:0,z:0},joy=null,boatMode=false,dancing=false;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8ca);scene.fog=new THREE.FogExp2(0x91b8ca,.012);
-camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,300);
-renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-document.getElementById('scene').appendChild(renderer.domElement);
-clock=new THREE.Clock();
-scene.add(new THREE.HemisphereLight(0xc5e7ff,0x425b48,1.45));
-const sun=new THREE.DirectionalLight(0xffdfae,2.1);sun.position.set(-25,38,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-40;sun.shadow.camera.right=40;sun.shadow.camera.top=40;sun.shadow.camera.bottom=-40;scene.add(sun);
-const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const sand=mat(0xe9c98d),grass=mat(0x56875c),deep=mat(0x176b83,.35),leaf=mat(0x2f7659),wood=mat(0x76513a),cream=mat(0xf0e5d0),scarf=mat(0x273747),skin=mat(0xc98968),gold=mat(0xe6bd70,.3,.55),pink=mat(0xd97991),white=mat(0xfff3dd);
-function mesh(geo,material,x,y,z,parent=scene){let m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-const water=mesh(new THREE.PlaneGeometry(400,400),deep,0,-1.4,0);water.rotation.x=-Math.PI/2;
-const island=mesh(new THREE.CylinderGeometry(19,22,3.5,80),sand,0,-.15,0);island.scale.z=.88;
-const topGrass=mesh(new THREE.CylinderGeometry(18.6,19.3,1.1,80),grass,0,1.45,0);topGrass.scale.z=.88;
-const beach=mesh(new THREE.TorusGeometry(18.4,.45,8,100),mat(0xf7dca8),0,.95,0);beach.rotation.x=Math.PI/2;beach.scale.set(1,.88,1);
-function palm(x,z,s=1,rot=0){let g=new THREE.Group();g.position.set(x,1.9,z);g.rotation.y=rot;g.scale.setScalar(s);scene.add(g);
-let trunk=mesh(new THREE.CylinderGeometry(.22,.38,5,9),wood,0,2.5,0,g);trunk.rotation.z=-.12;
-for(let i=0;i<7;i++){let a=i*Math.PI*2/7;let f=mesh(new THREE.ConeGeometry(.52,4.2,7),leaf,Math.cos(a)*1.45,5.15+Math.sin(i*2)*.18,Math.sin(a)*1.45,g);f.rotation.z=-Math.cos(a)*.9;f.rotation.x=Math.sin(a)*.9;}
-}
-[[-12,-9,1.1],[12,-10,1],[-14,7,.9],[14,8,1.05],[-5,14,.8],[6,14,.85]].forEach(p=>palm(...p));
-function heartShape(){let s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(-2,2,-4,0,-2,-2);s.bezierCurveTo(-1,-3,0,-2,0,-1);s.bezierCurveTo(1,-2,2,-3,3,-2);s.bezierCurveTo(5,0,2,2,0,0);return s;}
-const garden=new THREE.Group();garden.position.set(0,1.05,-8);scene.add(garden);
-for(let i=0;i<12;i++){let a=i*Math.PI/6;let f=mesh(new THREE.SphereGeometry(.34,12,10),i%2?pink:white,Math.cos(a)*4,.25,Math.sin(a)*3.2,garden);f.scale.y=.55;}
-let arch=mesh(new THREE.TorusGeometry(2.6,.13,12,60,Math.PI),gold,0,2.7,0,garden);arch.rotation.z=Math.PI;
-let heart=mesh(new THREE.ShapeGeometry(heartShape()),pink,0,3.35,0,garden);heart.scale.set(.48,.48,.48);heart.rotation.x=0;
-function gazebo(){let g=new THREE.Group();g.position.set(8,1.05,3);scene.add(g);
-for(let i=0;i<4;i++){let a=i*Math.PI/2;mesh(new THREE.CylinderGeometry(.1,.13,3,8),gold,Math.cos(a)*2,1.5,Math.sin(a)*2,g);}
-let roof=mesh(new THREE.ConeGeometry(3.2,1.5,4),mat(0x9b5f55),0,3.5,0,g);roof.rotation.y=Math.PI/4;
-let floor=mesh(new THREE.CylinderGeometry(2.3,2.3,.2,32),wood,0,.1,0,g);
-}gazebo();
-function boat(){let g=new THREE.Group();g.position.set(-9,.8,10);g.rotation.y=-.6;scene.add(g);
-let hull=mesh(new THREE.CapsuleGeometry(.8,3,4,8),wood,0,0,0,g);hull.rotation.z=Math.PI/2;hull.scale.set(.75,.7,1.5);
-let mast=mesh(new THREE.CylinderGeometry(.07,.1,3.8,8),gold,0,2,0,g);
-let sail=mesh(new THREE.PlaneGeometry(2.1,2.7),cream,.9,2.1,0,g);sail.rotation.y=-.2;
-let flag=mesh(new THREE.ConeGeometry(.18,.65,3),pink,.15,4.15,0,g);flag.rotation.z=-Math.PI/2;
-return g;}const boatObj=boat();
-function flower(x,z,c){let g=new THREE.Group();g.position.set(x,1.6,z);scene.add(g);for(let i=0;i<5;i++){let a=i*Math.PI*2/5;let p=mesh(new THREE.SphereGeometry(.22,10,8),mat(c),Math.cos(a)*.25,.15,Math.sin(a)*.25,g);p.scale.set(1,.6,1);}mesh(new THREE.SphereGeometry(.12,10,8),gold,0,.2,0,g);}
-for(let i=0;i<24;i++){let a=i*2.4,r=9+Math.random()*6;flower(Math.cos(a)*r,Math.sin(a)*r,i%2?0xe9a3ad:0xf1d27c);}
-function makeCharacter(name){
-let g=new THREE.Group();scene.add(g);
-let isGirl=name==='Udita';let body=mesh(new THREE.CapsuleGeometry(.48,.9,5,10),isGirl?cream:cream,0,1.15,0,g);
-let head=mesh(new THREE.SphereGeometry(.43,24,18),skin,0,2.25,0,g);head.scale.y=1.12;
-let hair=mesh(new THREE.SphereGeometry(.46,20,14),mat(isGirl?0x33251f:0x30251f),0,2.52,-.06,g);hair.scale.set(1.03,.72,1.02);
-if(isGirl){let bun=mesh(new THREE.SphereGeometry(.25,16,12),mat(0x33251f),-.28,2.85,-.12,g);let lock=mesh(new THREE.SphereGeometry(.19,14,10),mat(0x33251f),.36,2.55,.18,g);lock.scale.set(.6,1.8,.65);}
-else{for(let i=0;i<5;i++){let tuft=mesh(new THREE.SphereGeometry(.17,12,10),mat(0x30251f),-.28+i*.14,2.82,-.05,g);tuft.scale.y=.6;}}
-let neck=mesh(new THREE.CylinderGeometry(.14,.15,.25,12),skin,0,1.75,0,g);
-let scarfMesh=mesh(new THREE.TorusGeometry(.39,.12,8,24),scarf,0,1.78,0,g);scarfMesh.rotation.x=Math.PI/2;
-let tail=mesh(new THREE.BoxGeometry(.18,.65,.13),scarf,.22,1.35,.39,g);tail.rotation.z=-.18;
-for(let side of [-1,1]){let arm=mesh(new THREE.CapsuleGeometry(.13,.55,4,8),cream,side*.57,1.25,0,g);arm.rotation.z=side*.22;let leg=mesh(new THREE.CapsuleGeometry(.16,.48,4,8),mat(0x344454),side*.22,.35,0,g);leg.name='leg'+side;}
-let eyeMat=mat(0x28201d);for(let side of [-1,1])mesh(new THREE.SphereGeometry(.045,8,8),eyeMat,side*.15,2.3,.38,g);
-let blush=mat(0xe9a092);for(let side of [-1,1])mesh(new THREE.SphereGeometry(.065,8,8),blush,side*.27,2.12,.32,g);
-g.userData={name,body,legs:g.children.filter(c=>c.name&&c.name.startsWith('leg')),target:new THREE.Vector3(),remote:false};
-return g;
-}
-function addNameTag(g,name){let c=document.createElement('canvas');c.width=256;c.height=64;let ctx=c.getContext('2d');ctx.fillStyle='#fff0d7';ctx.font='30px Georgia';ctx.textAlign='center';ctx.fillText(name,128,42);let t=new THREE.CanvasTexture(c);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.position.set(0,3.35,0);s.scale.set(2.6,.65,1);g.add(s);}
-function createLocal(){myPlayer=makeCharacter(role);myPlayer.position.set(role==='Udita'?-1.3:1.3,1.8,2);addNameTag(myPlayer,role);players.local=myPlayer;let other=makeCharacter(role==='Udita'?'Keyur':'Udita');other.position.set(role==='Udita'?1.3:-1.3,1.8,2);other.userData.remote=true;addNameTag(other,other.userData.name);players.companion=other;}
-function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300);}
-function start(){lobby.style.display='none';createLocal();camera.position.set(0,10,15);}
-document.getElementById('solo').onclick=()=>{role=document.getElementById('role').value;document.getElementById('roomLabel').textContent='SOLO';start();toast('Welcome to your little world ♡');};
-function getPeer(){return new Promise((resolve,reject)=>{if(!window.Peer){reject(Error('Peer connection library did not load'));return;}peer=new Peer();peer.on('open',resolve);peer.on('error',reject);});}
-document.getElementById('create').onclick=async()=>{role=document.getElementById('role').value;roomCode=(document.getElementById('room').value.trim()||'our-island').toLowerCase().replace(/[^a-z0-9-]/g,'-');status.textContent='Creating your private room…';try{await getPeer();host=true;peer.destroy();peer=new Peer('uk-island-'+roomCode);peer.on('open',()=>{document.getElementById('roomLabel').textContent=roomCode;status.textContent='Room ready! Share this code: '+roomCode;start();});peer.on('connection',c=>{conn=c;wireConnection(c);});peer.on('error',e=>{status.textContent='Room error: '+e.type+'. Try another room code.';});}catch(e){status.textContent='Could not create room: '+e.message;}};
-document.getElementById('join').onclick=async()=>{role=document.getElementById('role').value;roomCode=(document.getElementById('room').value.trim()||'our-island').toLowerCase().replace(/[^a-z0-9-]/g,'-');status.textContent='Connecting to partner…';try{await getPeer();conn=peer.connect('uk-island-'+roomCode,{reliable:true});conn.on('open',()=>{wireConnection(conn);document.getElementById('roomLabel').textContent=roomCode;start();toast('You found your partner ♡');});conn.on('error',e=>status.textContent='Connection error: '+e.message);}catch(e){status.textContent='Could not connect: '+e.message;}};
-function wireConnection(c){c.on('data',d=>{if(d.type==='move'&&players.companion){players.companion.userData.target.set(d.x,1.8,d.z);players.companion.rotation.y=d.r;}});c.on('open',()=>toast('Partner connected ♡'));}
-function sendMove(){if(conn&&conn.open&&myPlayer)conn.send({type:'move',x:myPlayer.position.x,z:myPlayer.position.z,r:myPlayer.rotation.y});}
-window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
-document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();joy=k;});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(joy===k)joy=null;}));});
-function act(msg,anim){toast(msg);if(myPlayer){myPlayer.userData.action=anim;setTimeout(()=>{if(myPlayer)myPlayer.userData.action=null;},1800);}}
-document.getElementById('hug').onclick=()=>act('A warm hug, just for you two 🫂','hug');
-document.getElementById('kiss').onclick=()=>act('A little kiss under the island sky ✨','kiss');
-document.getElementById('dance').onclick=()=>act('Two hearts, one little dance ♡','dance');
-document.getElementById('memoryBtn').onclick=()=>{document.getElementById('memory').style.display='block';act('Memory saved in this visit 📸','memory');};
-function updatePlayer(p,dt){if(!p||p.userData.remote)return;let x=0,z=0;
-if(keys.w||keys.arrowup||joy==='up')z-=1;if(keys.s||keys.arrowdown||joy==='down')z+=1;if(keys.a||keys.arrowleft||joy==='left')x-=1;if(keys.d||keys.arrowright||joy==='right')x+=1;
-let len=Math.hypot(x,z);if(len){x/=len;z/=len;p.position.x+=x*5*dt;p.position.z+=z*5*dt;p.rotation.y=Math.atan2(x,z);p.userData.walk=true;}else p.userData.walk=false;
-let radius=Math.hypot(p.position.x,p.position.z);if(radius>16){p.position.x*=16/radius;p.position.z*=16/radius;}
-p.position.y=1.8+Math.sin(clock.elapsedTime*7)*.035*(len?1:0);
-p.userData.legs.forEach((l,i)=>{l.rotation.x=len?Math.sin(clock.elapsedTime*10+i*Math.PI)*.55:0;});
-if(p.userData.action==='dance'){p.rotation.y+=dt*5;p.position.y=1.8+Math.abs(Math.sin(clock.elapsedTime*9))*.35;}
-if(p.userData.action==='hug'||p.userData.action==='kiss'){p.rotation.y+=0;}
-}
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
-if(myPlayer){updatePlayer(myPlayer,dt);if(Math.floor(t*8)!==Math.floor((t-dt)*8))sendMove();}
-if(players.companion){let c=players.companion;if(c.userData.remote){c.position.lerp(c.userData.target,.15);}else{c.position.x=(role==='Udita'?1.3:-1.3)+Math.sin(t*.55)*.7;c.position.z=2+Math.cos(t*.5)*.45;c.position.y=1.8+Math.sin(t*2)*.035;}if(myPlayer&&!c.userData.remote){c.rotation.y=Math.atan2(myPlayer.position.x-c.position.x,myPlayer.position.z-c.position.z);}}
-boatObj.position.y=.8+Math.sin(t*1.3)*.09;boatObj.rotation.z=Math.sin(t*.8)*.025;
-water.material.color.setHSL(.53,.58,.27+.025*Math.sin(t*.4));
-camera.position.x+=( (myPlayer?myPlayer.position.x:0)-camera.position.x)*.035;
-camera.position.z+=( (myPlayer?myPlayer.position.z:0)+14-camera.position.z)*.035;
-camera.position.y+=(11-camera.position.y)*.025;camera.lookAt(myPlayer?myPlayer.position.x:0,1,(myPlayer?myPlayer.position.z:0)-1);
-renderer.render(scene,camera);}
-animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-})();
-</script>
+  <header>
+    <h1>Our Little Island ✨</h1>
+    <p>A tiny world, made just for us.</p>
+  </header>
+
+  <section class="panel" style="max-width:850px;margin:10px auto;padding:14px 16px">
+    <h2>Play together online 💗</h2>
+    <p id="netStatus">Create a private room, then send the room code to your partner (same browser tabs sync automatically).</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center">
+      <button onclick="createRoom()" style="border:1px solid #ffffff55;background:#a63e83;color:#fff;border-radius:20px;padding:10px 15px;cursor:pointer">Create room (Udita)</button>
+      <input id="roomCode" type="text" placeholder="Paste Keyur's room code" autocomplete="off" style="width:min(260px,65vw)">
+      <button onclick="joinRoom()" style="border:1px solid #ffffff55;background:#ffffff20;color:#fff;border-radius:20px;padding:10px 15px;cursor:pointer">Join room (Keyur)</button>
+    </div>
+    <p style="font-size:12px;color:#e7d9f2">
+      Room code: <strong id="myRoomCode" style="color:#ffe6a6;user-select:all">Not created yet</strong>
+      <button onclick="copyRoomCode()" style="border:0;background:#ffffff20;color:#fff;border-radius:12px;padding:5px 9px;cursor:pointer">Copy</button>
+    </p>
+  </section>
+
+  <div class="controls">
+    <button onclick="move(-1)">◀ Move</button>
+    <button onclick="move(1)">Move ▶</button>
+    <button onclick="kiss()">💗 Send love</button>
+    <button onclick="fireworks()">🎆 Fireworks</button>
+    <button onclick="toggleMusic()" id="musicBtn">♫ Music: off</button>
+    <label>📷 Add memory <input type="file" accept="image/*" hidden onchange="addPhoto(event)"></label>
+  </div>
+
+  <div class="scene" id="scene">
+    <div class="stars"></div>
+    <div class="moon"></div>
+    <div class="water"></div>
+    <div class="island"></div>
+    <div class="path"></div>
+    <div class="tree t1">🌴</div>
+    <div class="tree t2">🌳</div>
+    <div class="tree t3">🌴</div>
+    <div class="tree t4">🌲</div>
+    <div class="heart">💖</div>
+    <div class="boat">🛶</div>
+    <div class="player" id="playerUdita" style="left:42%"><div class="avatar">👩🏻‍🦰</div><small>Udita</small></div>
+    <div class="player" id="playerKeyur" style="left:57%"><div class="avatar">🧑🏻‍🦱</div><small>Keyur</small></div>
+  </div>
+
+  <section style="max-width:850px;margin:16px auto 24px;padding:0 14px">
+    <div class="panel">
+      <h2>Meet Udita &amp; Keyur 💗</h2>
+      <div class="cards">👩🏻‍🦰 💞 🧑🏻‍🦱</div>
+      <div id="message"></div>
+      <div id="memory"><img id="memoryImg" alt="Saved memory"></div>
+    </div>
+  </section>
+
+  <footer>Use ← / → arrow keys to move your character.</footer>
+
+  <script>
+    const state = {
+      role: 'udita', // 'udita' controls playerUdita, 'keyur' controls playerKeyur
+      room: '',
+      pos: { udita: 42, keyur: 57 }
+    };
+    let channel = null;
+    let audioCtx = null;
+    let musicTimer = null;
+
+    function renderPlayers() {
+      document.getElementById('playerUdita').style.left = state.pos.udita + '%';
+      document.getElementById('playerKeyur').style.left = state.pos.keyur + '%';
+    }
+
+    function bindRoomChannel(code) {
+      if (channel) channel.close();
+      state.room = code;
+      channel = new BroadcastChannel('island_room_' + code);
+      channel.onmessage = (e) => {
+        const msg = e.data;
+        if (!msg) return;
+        if (msg.type === 'pos') {
+          state.pos = msg.pos;
+          renderPlayers();
+        } else if (msg.type === 'burst') {
+          spawnEmojis(msg.emojis, msg.text, false);
+        } else if (msg.type === 'photo') {
+          showMemory(msg.src, false);
+        }
+      };
+    }
+
+    function createRoom() {
+      const code = 'ISL-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      state.role = 'udita';
+      document.getElementById('myRoomCode').textContent = code;
+      document.getElementById('roomCode').value = code;
+      document.getElementById('netStatus').textContent = 'Room created as Udita. Share code ' + code + ' with Keyur.';
+      bindRoomChannel(code);
+      channel.postMessage({ type: 'pos', pos: state.pos });
+    }
+
+    function joinRoom() {
+      const code = document.getElementById('roomCode').value.trim().toUpperCase();
+      if (!code) return alert('Please enter a room code.');
+      state.role = 'keyur';
+      document.getElementById('myRoomCode').textContent = code;
+      document.getElementById('netStatus').textContent = 'Joined room ' + code + ' as Keyur.';
+      bindRoomChannel(code);
+    }
+
+    function copyRoomCode() {
+      const code = document.getElementById('myRoomCode').textContent;
+      if (code === 'Not created yet') return;
+      navigator.clipboard?.writeText(code);
+      document.getElementById('message').textContent = 'Copied room code: ' + code;
+    }
+
+    function move(dir) {
+      const next = Math.min(78, Math.max(22, state.pos[state.role] + dir * 4));
+      state.pos[state.role] = next;
+      renderPlayers();
+      channel?.postMessage({ type: 'pos', pos: state.pos });
+    }
+
+    function spawnEmojis(emojis, text, broadcast = true) {
+      const scene = document.getElementById('scene');
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('div');
+        el.className = 'floatemoji';
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = (15 + Math.random() * 70) + '%';
+        el.style.bottom = (22 + Math.random() * 35) + '%';
+        scene.appendChild(el);
+        setTimeout(() => el.remove(), 2400);
+      }
+      document.getElementById('message').textContent = text;
+      if (broadcast) channel?.postMessage({ type: 'burst', emojis, text });
+    }
+
+    function kiss() {
+      spawnEmojis(['💗', '💖', '✨', '💕'], 'Love sent across the island!');
+    }
+
+    function fireworks() {
+      spawnEmojis(['🎆', '🎇', '✨', '🌟'], 'Fireworks over the lagoon!');
+    }
+
+    function showMemory(src, broadcast = true) {
+      const box = document.getElementById('memory');
+      const img = document.getElementById('memoryImg');
+      img.src = src;
+      box.style.display = 'block';
+      document.getElementById('message').textContent = 'A new memory was added!';
+      if (broadcast) channel?.postMessage({ type: 'photo', src });
+    }
+
+    function addPhoto(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => showMemory(reader.result, true);
+      reader.readAsDataURL(file);
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById('musicBtn');
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+        btn.textContent = '♫ Music: off';
+        return;
+      }
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
+      let idx = 0;
+      const playNote = () => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = notes[idx++ % notes.length];
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.95);
+      };
+      playNote();
+      musicTimer = setInterval(playNote, 900);
+      btn.textContent = '♫ Music: on';
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') move(-1);
+      if (e.key === 'ArrowRight') move(1);
+    });
+  </script>
 </body>
-</html>'''
-path = Path("/mnt/data/index.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created {path} ({len(html):,} characters)")
+</html>
